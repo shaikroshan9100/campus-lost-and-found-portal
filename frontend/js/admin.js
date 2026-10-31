@@ -406,3 +406,9 @@ function escapeHtml(text) {
   if (!text) return '';
   return text.replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 }
+
+// Expose loader functions to window for HTML event handlers
+window.loadAdminItems = loadAdminItems;
+window.loadAdminClaims = loadAdminClaims;
+window.loadAdminUsers = loadAdminUsers;
+window.loadAdminStats = loadAdminStats;

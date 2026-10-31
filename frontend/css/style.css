@@ -1086,6 +1086,9 @@ textarea.form-control {
     grid-template-columns: 1fr 1fr;
     gap: 2rem;
   }
+  .item-details-layout {
+    grid-template-columns: 1fr !important;
+  }
 }
 
 @media (max-width: 768px) {
@@ -1106,4 +1109,29 @@ textarea.form-control {
     gap: 0.75rem;
     text-align: center;
   }
+  #hero-search-form {
+    grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+  }
+  #hero-search-form > div {
+    border-left: none !important;
+    padding-left: 0 !important;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 0.5rem;
+  }
+  #hero-search-form > div:last-child {
+    border-bottom: none;
+  }
+  .stats-grid-home {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 1.5rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-grid-home {
+    grid-template-columns: 1fr !important;
+  }
+  h1 { font-size: 2rem !important; }
+  h2 { font-size: 1.5rem !important; }
 }

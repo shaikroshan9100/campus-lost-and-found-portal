@@ -59,7 +59,11 @@ document.addEventListener('DOMContentLoaded', () => {
         showToast(`Welcome back, ${data.user.name.split(' ')[0]}!`, 'success');
 
         setTimeout(() => {
-          if (data.user.role === 'admin') {
+          const urlParams = new URLSearchParams(window.location.search);
+          const redirectUrl = urlParams.get('redirect');
+          if (redirectUrl) {
+            window.location.href = redirectUrl;
+          } else if (data.user.role === 'admin') {
             window.location.href = 'admin.html';
           } else {
             window.location.href = 'dashboard.html';

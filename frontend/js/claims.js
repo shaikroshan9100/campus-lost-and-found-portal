@@ -48,9 +48,13 @@ async function loadIncomingClaims() {
     const user = getCurrentUser();
 
     // Filter to claims where the item was reported by this user and claimant is not this user
-    const incoming = (data.claims || []).filter(
-      (c) => c.item && c.item.reportedBy === user.id && c.claimant && c.claimant._id !== user.id
-    );
+    const currentUserId = user ? (user.id || user._id) : null;
+    const incoming = (data.claims || []).filter((c) => {
+      if (!c.item || !c.claimant) return false;
+      const reporterId = c.item.reportedBy ? (c.item.reportedBy._id || c.item.reportedBy).toString() : '';
+      const claimantId = (c.claimant._id || c.claimant).toString();
+      return reporterId === currentUserId && claimantId !== currentUserId;
+    });
 
     if (incoming.length === 0) {
       tbody.innerHTML = `
