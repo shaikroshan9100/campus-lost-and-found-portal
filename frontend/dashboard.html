@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Dashboard | Lost and Found Portal - Sai University</title>
+  <meta name="description" content="Manage your campus lost and found reports, claims, and student profile.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="nav-brand">
+        <div class="brand-badge">🎓</div>
+        <div class="brand-text">
+          <span class="brand-title">Sai University</span>
+          <span class="brand-subtitle">Student Dashboard</span>
+        </div>
+      </a>
+
+      <nav>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="items.html" class="nav-link">Browse Items</a></li>
+          <li><a href="report-lost.html" class="nav-link">Report Lost</a></li>
+          <li><a href="report-found.html" class="nav-link">Report Found</a></li>
+          <li><a href="claims.html" class="nav-link">Claims</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="theme-toggle-btn" aria-label="Toggle theme">🌙</button>
+        <div id="navbar-auth-actions"></div>
+        <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Dashboard Layout -->
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+      <div class="sidebar-profile">
+        <div class="sidebar-avatar" id="dash-user-avatar">U</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="dash-user-name">Loading...</div>
+          <div class="sidebar-user-role" id="dash-user-role">Student</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li>
+          <a href="#" class="sidebar-link active" data-tab="overview">
+            <span class="sidebar-icon">📊</span>
+            <span>My Reported Items</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="sidebar-link" data-tab="claims">
+            <span class="sidebar-icon">📑</span>
+            <span>My Submitted Claims</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="sidebar-link" data-tab="profile">
+            <span class="sidebar-icon">👤</span>
+            <span>Profile &amp; Settings</span>
+          </a>
+        </li>
+      </ul>
+
+      <div style="margin-top: auto; padding-top: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+        <a href="report-lost.html" class="btn btn-primary btn-sm btn-block">
+          <span>📢</span> Report Lost Item
+        </a>
+        <a href="report-found.html" class="btn btn-outline btn-sm btn-block">
+          <span>🎁</span> Report Found Item
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+      <div class="dashboard-header">
+        <div class="dashboard-title-group">
+          <h1>Student Dashboard</h1>
+          <p>Monitor reports, manage claims, and update institutional profile details.</p>
+        </div>
+        <div class="dashboard-actions">
+          <a href="items.html" class="btn btn-outline btn-sm">Explore Catalog &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon-wrapper stat-icon-red">📢</div>
+          <div class="stat-data">
+            <span class="stat-value" id="stat-my-lost">0</span>
+            <span class="stat-label">Lost Reports Filed</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrapper stat-icon-green">🎁</div>
+          <div class="stat-data">
+            <span class="stat-value" id="stat-my-found">0</span>
+            <span class="stat-label">Found Reports Filed</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrapper stat-icon-amber">⏳</div>
+          <div class="stat-data">
+            <span class="stat-value" id="stat-my-pending-claims">0</span>
+            <span class="stat-label">Pending Claims</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrapper stat-icon-purple">✓</div>
+          <div class="stat-data">
+            <span class="stat-value" id="stat-my-approved-claims">0</span>
+            <span class="stat-label">Approved Claims</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: My Reported Items -->
+      <section class="dashboard-section active" id="section-overview">
+        <div class="table-card">
+          <div class="table-header">
+            <h3 class="table-title">My Reported Items</h3>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Items you reported as lost or found on campus</span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item Title</th>
+                  <th>Type</th>
+                  <th>Category</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="my-items-tbody">
+                <tr><td colspan="6" class="text-center" style="padding: 2rem;"><span class="loading-spinner"></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: My Submitted Claims -->
+      <section class="dashboard-section" id="section-claims">
+        <div class="table-card">
+          <div class="table-header">
+            <h3 class="table-title">My Submitted Ownership Claims</h3>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Track verification status for items you claimed</span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Claimed Item</th>
+                  <th>Submission Date</th>
+                  <th>Proof Summary</th>
+                  <th>Status</th>
+                  <th>Verification Notes</th>
+                </tr>
+              </thead>
+              <tbody id="my-claims-tbody">
+                <tr><td colspan="5" class="text-center" style="padding: 2rem;"><span class="loading-spinner"></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Profile & Settings -->
+      <section class="dashboard-section" id="section-profile">
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; max-width: 680px; box-shadow: var(--shadow-sm);">
+          <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;">Profile &amp; Institutional Information</h3>
+          <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1.75rem;">Manage your official university contact details used during item returns.</p>
+
+          <form id="profile-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="profile-name" class="form-label">Full Name</label>
+                <input type="text" id="profile-name" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label for="profile-studentId" class="form-label">Student ID (Read-only)</label>
+                <input type="text" id="profile-studentId" class="form-control" disabled style="opacity: 0.7;">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="profile-email" class="form-label">University Email (Read-only)</label>
+                <input type="email" id="profile-email" class="form-control" disabled style="opacity: 0.7;">
+              </div>
+              <div class="form-group">
+                <label for="profile-phone" class="form-label">Contact Phone</label>
+                <input type="tel" id="profile-phone" class="form-control" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="profile-dept" class="form-label">Department</label>
+              <input type="text" id="profile-dept" class="form-control">
+            </div>
+
+            <div style="margin-top: 1.75rem; border-top: 1px dashed var(--border-color); padding-top: 1.25rem;">
+              <h4 style="font-size: 1rem; margin-bottom: 0.5rem;">Change Password (Optional)</h4>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="profile-curr-password" class="form-label">Current Password</label>
+                  <input type="password" id="profile-curr-password" class="form-control" placeholder="••••••••">
+                </div>
+                <div class="form-group">
+                  <label for="profile-new-password" class="form-label">New Password</label>
+                  <input type="password" id="profile-new-password" class="form-control" placeholder="Minimum 6 characters">
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">
+              Save Profile Changes
+            </button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Item Modal -->
+  <div class="modal-backdrop" id="edit-modal-backdrop">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Item Listing</h3>
+        <button class="modal-close-btn" id="edit-modal-close">&times;</button>
+      </div>
+      <form id="edit-item-form">
+        <div class="modal-body">
+          <input type="hidden" id="edit-item-id">
+          <div class="form-group">
+            <label for="edit-title" class="form-label">Item Title *</label>
+            <input type="text" id="edit-title" class="form-control" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit-category" class="form-label">Category *</label>
+              <select id="edit-category" class="form-control" required>
+                <option value="Electronics">Electronics</option>
+                <option value="Books">Books</option>
+                <option value="ID Cards">ID Cards</option>
+                <option value="Wallets">Wallets</option>
+                <option value="Bags">Bags</option>
+                <option value="Clothing">Clothing</option>
+                <option value="Accessories">Accessories</option>
+                <option value="Keys">Keys</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="edit-location" class="form-label">Campus Location *</label>
+              <select id="edit-location" class="form-control" required>
+                <option value="Library">Library</option>
+                <option value="Cafeteria">Cafeteria</option>
+                <option value="Classroom">Classroom</option>
+                <option value="Laboratory">Laboratory</option>
+                <option value="Auditorium">Auditorium</option>
+                <option value="Sports Ground">Sports Ground</option>
+                <option value="Hostel">Hostel</option>
+                <option value="Parking Area">Parking Area</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="edit-location-details" class="form-label">Specific Location Notes</label>
+            <input type="text" id="edit-location-details" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="edit-description" class="form-label">Description *</label>
+            <textarea id="edit-description" class="form-control" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="edit-status" class="form-label">Listing Status</label>
+            <select id="edit-status" class="form-control">
+              <option value="active">Active</option>
+              <option value="claimed">Claimed</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-sm" id="edit-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Update Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Claims | Lost and Found Portal - Sai University</title>
+  <meta name="description" content="Manage and review ownership claims for campus lost and found items.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script src="js/theme.js"></script>
+  <style>
+    .claims-tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 2px solid var(--border-color);
+      margin-bottom: 2rem;
+    }
+    .claims-tab {
+      padding: 0.75rem 1.5rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: all var(--transition-fast);
+    }
+    .claims-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .claims-tab-content {
+      display: none;
+    }
+    .claims-tab-content.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="nav-brand">
+        <div class="brand-badge">🎓</div>
+        <div class="brand-text">
+          <span class="brand-title">Sai University</span>
+          <span class="brand-subtitle">Claims Management</span>
+        </div>
+      </a>
+
+      <nav>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="items.html" class="nav-link">Browse Items</a></li>
+          <li><a href="report-lost.html" class="nav-link">Report Lost</a></li>
+          <li><a href="report-found.html" class="nav-link">Report Found</a></li>
+          <li><a href="claims.html" class="nav-link active">Claims</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="theme-toggle-btn" aria-label="Toggle theme">🌙</button>
+        <div id="navbar-auth-actions"></div>
+        <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main style="padding: 3rem 0 5rem;">
+    <div class="container">
+      <div style="margin-bottom: 2rem;">
+        <span class="badge badge-category" style="margin-bottom: 0.4rem;">Ownership Verification</span>
+        <h1 style="font-size: 2.25rem;">Claims Center</h1>
+        <p>Review incoming claims on items you found or track claims you submitted for lost possessions.</p>
+      </div>
+
+      <!-- Claims Tabs -->
+      <div class="claims-tabs">
+        <button type="button" class="claims-tab active" data-target="tab-incoming">
+          📥 Claims Received on My Items
+        </button>
+        <button type="button" class="claims-tab" data-target="tab-submitted">
+          📤 Claims I Submitted
+        </button>
+      </div>
+
+      <!-- Tab 1: Incoming Claims -->
+      <div class="claims-tab-content active" id="tab-incoming">
+        <div class="table-card">
+          <div class="table-header">
+            <h3 class="table-title">Incoming Verification Requests</h3>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Students claiming items that you found or reported</span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item Title</th>
+                  <th>Claimant Name</th>
+                  <th>Claimant Phone</th>
+                  <th>Date Filed</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="incoming-claims-tbody">
+                <tr><td colspan="6" class="text-center" style="padding: 2.5rem;"><span class="loading-spinner"></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Submitted Claims -->
+      <div class="claims-tab-content" id="tab-submitted">
+        <div class="table-card">
+          <div class="table-header">
+            <h3 class="table-title">My Filed Claims</h3>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Current status of items you claimed</span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Claimed Item</th>
+                  <th>Date Submitted</th>
+                  <th>Proof Provided</th>
+                  <th>Status</th>
+                  <th>Reviewer Feedback</th>
+                </tr>
+              </thead>
+              <tbody id="submitted-claims-tbody">
+                <tr><td colspan="5" class="text-center" style="padding: 2.5rem;"><span class="loading-spinner"></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Reporter Review Modal Dialog -->
+  <div class="modal-backdrop" id="reporter-claim-review-backdrop">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Review Ownership Proof</h3>
+        <button class="modal-close-btn" id="reporter-claim-review-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="background: var(--bg-card-subtle); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.25rem;">
+          <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.25rem;">Your Reported Item:</div>
+          <strong id="rep-review-item" style="font-size: 1.1rem; color: var(--text-main);">Item Name</strong>
+        </div>
+
+        <div class="form-row" style="margin-bottom: 1rem;">
+          <div>
+            <span style="font-size: 0.775rem; color: var(--text-muted); display: block;">Claimant:</span>
+            <strong id="rep-review-claimant">Student Name</strong>
+          </div>
+          <div>
+            <span style="font-size: 0.775rem; color: var(--text-muted); display: block;">Phone Number:</span>
+            <strong id="rep-review-phone">+91 00000 00000</strong>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+          <span style="font-size: 0.775rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Ownership Explanation:</span>
+          <div id="rep-review-proof" style="background: var(--bg-card-subtle); padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.875rem; line-height: 1.5;"></div>
+        </div>
+
+        <div style="margin-bottom: 1.25rem;">
+          <span style="font-size: 0.775rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Identifying Marks / Serial:</span>
+          <div id="rep-review-marks" style="background: var(--bg-card-subtle); padding: 0.5rem 1rem; border-radius: var(--radius-sm); font-size: 0.85rem;"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="reporter-review-notes" class="form-label">Response Notes to Claimant</label>
+          <input type="text" id="reporter-review-notes" class="form-control" placeholder="e.g. Please meet at Library entrance at 4 PM with ID proof.">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger btn-sm" id="btn-reporter-reject">Reject Claim</button>
+        <button type="button" class="btn btn-success btn-sm" id="btn-reporter-approve">Approve &amp; Return Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- University Footer -->
+  <footer class="footer">
+    <div class="container text-center" style="font-size: 0.825rem; color: var(--text-dim);">
+      &copy; 2026–2027 Sai University, Chennai &bull; School of Computing and Data Science
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/claims.js"></script>
+</body>
+</html>

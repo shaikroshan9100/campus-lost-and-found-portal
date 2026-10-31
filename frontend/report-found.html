@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report Found Item | Lost and Found Portal - Sai University</title>
+  <meta name="description" content="Report a found item on Sai University campus to help reunite it with its student or faculty owner.">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="nav-brand">
+        <div class="brand-badge">🎓</div>
+        <div class="brand-text">
+          <span class="brand-title">Sai University</span>
+          <span class="brand-subtitle">Lost &amp; Found Portal</span>
+        </div>
+      </a>
+
+      <nav>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="items.html" class="nav-link">Browse Items</a></li>
+          <li><a href="report-lost.html" class="nav-link">Report Lost</a></li>
+          <li><a href="report-found.html" class="nav-link active">Report Found</a></li>
+          <li><a href="claims.html" class="nav-link">Claims</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="theme-toggle-btn" aria-label="Toggle theme">🌙</button>
+        <div id="navbar-auth-actions"></div>
+        <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main style="padding: 3rem 0 5rem;">
+    <div class="container" style="max-width: 760px;">
+      <div style="margin-bottom: 2rem;">
+        <span class="badge badge-found" style="margin-bottom: 0.5rem;">Found Item Report</span>
+        <h1 style="font-size: 2.25rem;">Found Something on Campus?</h1>
+        <p>Help a fellow classmate or faculty member by reporting the item you picked up or handed to security.</p>
+      </div>
+
+      <!-- Feature A: Live Duplicate / Matching Alert -->
+      <div class="duplicate-alert-banner" id="duplicate-alert-banner">
+        <div class="duplicate-banner-header">
+          <span>⚡ Feature A: Potential Lost Item Reports Detected</span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+          Someone previously reported losing an item matching this description. Inspect matching reports:
+        </p>
+        <div class="duplicate-list" id="duplicate-list"></div>
+      </div>
+
+      <!-- Report Form -->
+      <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-xl); padding: 2.5rem; box-shadow: var(--shadow-lg);">
+        <form id="report-item-form" data-type="found">
+          <div class="form-group">
+            <label for="title" class="form-label">Item Name / Title *</label>
+            <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Dell XPS 130W USB-C Charger" required>
+            <span class="form-help">Enter general identifiable features (do not reveal passcodes or specific wallet contents).</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="category" class="form-label">Category *</label>
+              <select id="category" name="category" class="form-control" required>
+                <option value="Electronics">Electronics</option>
+                <option value="Books">Books</option>
+                <option value="ID Cards">ID Cards</option>
+                <option value="Wallets">Wallets</option>
+                <option value="Bags">Bags</option>
+                <option value="Clothing">Clothing</option>
+                <option value="Accessories">Accessories</option>
+                <option value="Keys">Keys</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="location" class="form-label">📍 Found Location * (Feature B)</label>
+              <select id="location" name="location" class="form-control" required>
+                <option value="Library">Library</option>
+                <option value="Cafeteria">Cafeteria</option>
+                <option value="Classroom">Classroom</option>
+                <option value="Laboratory">Laboratory</option>
+                <option value="Auditorium">Auditorium</option>
+                <option value="Sports Ground">Sports Ground</option>
+                <option value="Hostel">Hostel</option>
+                <option value="Parking Area">Parking Area</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="locationDetails" class="form-label">Location Details / Desk Number</label>
+              <input type="text" id="locationDetails" name="locationDetails" class="form-control" placeholder="e.g. Computing Lab 3, Workstation 22">
+            </div>
+            <div class="form-group">
+              <label for="date" class="form-label">Date Found *</label>
+              <input type="date" id="date" name="date" class="form-control" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="description" class="form-label">Description *</label>
+            <textarea id="description" name="description" class="form-control" placeholder="State where the item was retrieved and where it is currently kept (e.g. handed to Security Gate 1)..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Photograph of Found Item</label>
+            <div class="upload-dropzone" id="image-dropzone">
+              <div class="upload-icon">📸</div>
+              <strong>Click to upload or drag &amp; drop an image</strong>
+              <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">PNG, JPG, WebP up to 5MB</p>
+            </div>
+            <input type="file" id="image" name="image" accept="image/*" style="display: none;">
+            <div class="upload-preview-container" id="upload-preview-container" style="display: none;">
+              <img id="upload-preview-img" class="upload-preview-img" alt="Preview">
+              <button type="button" class="btn-remove-preview" id="btn-remove-preview" title="Remove image">&times;</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="contactInfo" class="form-label">Where is the Item Being Kept / Contact *</label>
+            <input type="text" id="contactInfo" name="contactInfo" class="form-control" placeholder="e.g. Handed over to Campus Security Desk Gate 1 or your phone" required>
+            <span class="form-help">Sensitive personal info will be shielded from public search results.</span>
+          </div>
+
+          <button type="submit" class="btn btn-secondary btn-block btn-lg" style="margin-top: 1rem;">
+            Submit Found Report
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- University Footer -->
+  <footer class="footer">
+    <div class="container text-center" style="font-size: 0.825rem; color: var(--text-dim);">
+      &copy; 2026–2027 Sai University, Chennai &bull; School of Computing and Data Science
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/report.js"></script>
+  <script>
+    document.getElementById('date').value = new Date().toISOString().split('T')[0];
+  </script>
+</body>
+</html>

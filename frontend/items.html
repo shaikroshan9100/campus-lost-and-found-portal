@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Campus Listings | Lost and Found Portal - Sai University</title>
+  <meta name="description" content="Browse, search, and filter lost and found items across Sai University Chennai campus.">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+  <style>
+    .filter-type-tabs {
+      display: flex;
+      background: var(--bg-card-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.25rem;
+      gap: 0.25rem;
+      border: 1px solid var(--border-color);
+    }
+    .filter-type-tab {
+      padding: 0.5rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: all var(--transition-fast);
+    }
+    .filter-type-tab.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+    .filters-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1.2fr 1fr 1fr auto;
+      gap: 0.75rem;
+      align-items: end;
+    }
+    @media (max-width: 992px) {
+      .filters-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media (max-width: 600px) {
+      .filters-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="nav-brand">
+        <div class="brand-badge">🎓</div>
+        <div class="brand-text">
+          <span class="brand-title">Sai University</span>
+          <span class="brand-subtitle">Lost &amp; Found Portal</span>
+        </div>
+      </a>
+
+      <nav>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="items.html" class="nav-link active">Browse Items</a></li>
+          <li><a href="report-lost.html" class="nav-link">Report Lost</a></li>
+          <li><a href="report-found.html" class="nav-link">Report Found</a></li>
+          <li><a href="claims.html" class="nav-link">Claims</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="theme-toggle-btn" aria-label="Toggle theme">🌙</button>
+        <div id="navbar-auth-actions"></div>
+        <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main style="padding: 2.5rem 0 4rem;">
+    <div class="container">
+      <!-- Catalog Header -->
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.75rem;">
+        <div>
+          <span class="badge badge-category" style="margin-bottom: 0.4rem;">Campus Database</span>
+          <h1 style="font-size: 2rem;">Browse Lost &amp; Found Items</h1>
+          <p id="results-count-text">Loading catalog items...</p>
+        </div>
+
+        <!-- Type Switcher Tabs (All / Lost / Found) -->
+        <div class="filter-type-tabs">
+          <button type="button" class="filter-type-tab active" data-type="all">All Items</button>
+          <button type="button" class="filter-type-tab" data-type="lost">Lost Only</button>
+          <button type="button" class="filter-type-tab" data-type="found">Found Only</button>
+        </div>
+      </div>
+
+      <!-- Advanced Filters Bar (Feature B: Campus Location Filter) -->
+      <div class="filters-bar">
+        <div>
+          <label for="filter-search" class="form-label" style="font-size: 0.775rem;">Search Title or Details</label>
+          <input type="text" id="filter-search" class="form-control" placeholder="Search keywords...">
+        </div>
+        <div>
+          <label for="filter-category" class="form-label" style="font-size: 0.775rem;">Category</label>
+          <select id="filter-category" class="form-control">
+            <option value="All">All Categories</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Books">Books</option>
+            <option value="ID Cards">ID Cards</option>
+            <option value="Wallets">Wallets</option>
+            <option value="Bags">Bags</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Keys">Keys</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="filter-location" class="form-label" style="font-size: 0.775rem;">📍 Campus Location (Feature B)</label>
+          <select id="filter-location" class="form-control">
+            <option value="All">All Locations</option>
+            <option value="Library">Library</option>
+            <option value="Cafeteria">Cafeteria</option>
+            <option value="Classroom">Classroom</option>
+            <option value="Laboratory">Laboratory</option>
+            <option value="Auditorium">Auditorium</option>
+            <option value="Sports Ground">Sports Ground</option>
+            <option value="Hostel">Hostel</option>
+            <option value="Parking Area">Parking Area</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="filter-status" class="form-label" style="font-size: 0.775rem;">Status</label>
+          <select id="filter-status" class="form-control">
+            <option value="All">All Statuses</option>
+            <option value="active">Active</option>
+            <option value="claimed">Claimed</option>
+            <option value="resolved">Resolved</option>
+          </select>
+        </div>
+        <div>
+          <label for="filter-sort" class="form-label" style="font-size: 0.775rem;">Sort By</label>
+          <select id="filter-sort" class="form-control">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="date_desc">Incident Date</option>
+          </select>
+        </div>
+        <div>
+          <button type="button" id="btn-clear-filters" class="btn btn-outline" style="height: 38px; width: 100%; font-size: 0.85rem;" title="Reset all search filters">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Items Grid Container -->
+      <div class="items-grid" id="items-catalog-grid">
+        <!-- Dynamically rendered via items.js -->
+      </div>
+    </div>
+  </main>
+
+  <!-- University Footer -->
+  <footer class="footer">
+    <div class="container text-center" style="font-size: 0.825rem; color: var(--text-dim);">
+      &copy; 2026–2027 Sai University, Chennai &bull; School of Computing and Data Science
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/items.js"></script>
+</body>
+</html>
