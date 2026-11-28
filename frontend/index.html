@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Lost and Found Portal | Sai University, Chennai</title>
+  <meta name="description" content="Official Lost and Found Portal for Sai University, Chennai - School of Computing and Data Science. Fast, secure, and centralized recovery for campus belongings.">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="nav-brand">
+        <div class="brand-badge">🎓</div>
+        <div class="brand-text">
+          <span class="brand-title">Sai University</span>
+          <span class="brand-subtitle">Lost &amp; Found Portal</span>
+        </div>
+      </a>
+
+      <nav>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html" class="nav-link active">Home</a></li>
+          <li><a href="items.html" class="nav-link">Browse Items</a></li>
+          <li><a href="report-lost.html" class="nav-link">Report Lost</a></li>
+          <li><a href="report-found.html" class="nav-link">Report Found</a></li>
+          <li><a href="claims.html" class="nav-link">Claims</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="theme-toggle-btn" aria-label="Toggle theme">🌙</button>
+        <div id="navbar-auth-actions" style="display: flex; gap: 0.5rem; align-items: center;">
+          <a href="login.html" class="btn btn-outline btn-sm">Login</a>
+          <a href="register.html" class="btn btn-primary btn-sm">Register</a>
+        </div>
+        <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section style="padding: 4.5rem 0 3.5rem; background: radial-gradient(circle at 50% 20%, var(--primary-light), transparent 70%);">
+      <div class="container text-center" style="max-width: 880px;">
+        <span class="badge badge-category" style="margin-bottom: 1rem; border-color: var(--primary); color: var(--primary);">
+          🏛️ Sai University &bull; School of Computing &amp; Data Science
+        </span>
+        <h1 style="font-size: 3.25rem; margin-bottom: 1.25rem; font-weight: 800; line-height: 1.15;">
+          Lost Something on Campus? <br>
+          <span style="background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Let's Find It.</span>
+        </h1>
+        <p style="font-size: 1.15rem; line-height: 1.6; margin-bottom: 2rem; max-width: 680px; margin-left: auto; margin-right: auto;">
+          The official centralized lost and found repository for Sai University students, faculty, and campus staff. Report missing belongings, match found records, and reclaim items securely.
+        </p>
+
+        <!-- Fast Actions -->
+        <div style="display: flex; justify-content: center; gap: 1rem; margin-bottom: 2.75rem; flex-wrap: wrap;">
+          <a href="report-lost.html" class="btn btn-primary btn-lg">
+            <span>📢</span> Report Lost Item
+          </a>
+          <a href="report-found.html" class="btn btn-secondary btn-lg">
+            <span>🎁</span> Report Found Item
+          </a>
+        </div>
+
+        <!-- Integrated Search Bar with Location & Category Filters -->
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1rem 1.25rem; box-shadow: var(--shadow-xl); text-align: left;">
+          <form id="hero-search-form" style="display: grid; grid-template-columns: 2fr 1.25fr 1.25fr auto; gap: 0.75rem; align-items: center;">
+            <div>
+              <label for="hero-search-input" style="font-size: 0.725rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 0.2rem;">Item Name / Keywords</label>
+              <input type="text" id="hero-search-input" class="form-control" placeholder="e.g. AirPods, Student ID, CLRS Book..." style="border: none; background: transparent; padding: 0.4rem 0; font-size: 1rem;">
+            </div>
+            <div style="border-left: 1px solid var(--border-color); padding-left: 0.75rem;">
+              <label for="hero-category-select" style="font-size: 0.725rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 0.2rem;">Category</label>
+              <select id="hero-category-select" class="form-control" style="border: none; background: transparent; padding: 0.4rem 0; font-size: 0.925rem;">
+                <option value="All">All Categories</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Books">Books</option>
+                <option value="ID Cards">ID Cards</option>
+                <option value="Wallets">Wallets</option>
+                <option value="Bags">Bags</option>
+                <option value="Clothing">Clothing</option>
+                <option value="Accessories">Accessories</option>
+                <option value="Keys">Keys</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div style="border-left: 1px solid var(--border-color); padding-left: 0.75rem;">
+              <label for="hero-location-select" style="font-size: 0.725rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 0.2rem;">Campus Location</label>
+              <select id="hero-location-select" class="form-control" style="border: none; background: transparent; padding: 0.4rem 0; font-size: 0.925rem;">
+                <option value="All">All Locations</option>
+                <option value="Library">Library</option>
+                <option value="Cafeteria">Cafeteria</option>
+                <option value="Classroom">Classroom</option>
+                <option value="Classroom Block">Classroom Block</option>
+                <option value="Laboratory">Laboratory</option>
+                <option value="Academic Block">Academic Block</option>
+                <option value="Auditorium">Auditorium</option>
+                <option value="Sports Ground">Sports Ground</option>
+                <option value="Hostel">Hostel</option>
+                <option value="Parking Area">Parking Area</option>
+                <option value="Administrative Block">Administrative Block</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <button type="submit" class="btn btn-primary" style="padding: 0.75rem 1.5rem; height: 100%;">
+                <span>🔍 Search</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section style="padding: 2.5rem 0; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); background: var(--bg-card);">
+      <div class="container">
+        <div class="stats-grid-home" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; text-align: center;">
+          <div>
+            <div style="font-size: 2.25rem; font-weight: 800; color: var(--primary);" id="stat-total-items">0</div>
+            <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-top: 0.25rem;">Total Reports</div>
+          </div>
+          <div>
+            <div style="font-size: 2.25rem; font-weight: 800; color: var(--danger);" id="stat-total-lost">0</div>
+            <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-top: 0.25rem;">Lost Items</div>
+          </div>
+          <div>
+            <div style="font-size: 2.25rem; font-weight: 800; color: var(--secondary);" id="stat-total-found">0</div>
+            <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-top: 0.25rem;">Found Items</div>
+          </div>
+          <div>
+            <div style="font-size: 2.25rem; font-weight: 800; color: var(--success);" id="stat-total-resolved">0</div>
+            <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-top: 0.25rem;">Reunited with Owners</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recently Reported Items Section -->
+    <section style="padding: 4.5rem 0;">
+      <div class="container">
+        <div style="display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 2rem;">
+          <div>
+            <span class="badge badge-category" style="margin-bottom: 0.5rem;">Live Campus Feed</span>
+            <h2>Recently Reported Items</h2>
+            <p>Real-time lost and found entries reported by members across Sai University campus.</p>
+          </div>
+          <a href="items.html" class="btn btn-outline btn-sm">View All Listings &rarr;</a>
+        </div>
+
+        <div class="items-grid" id="recent-items-container">
+          <!-- Dynamically populated via main.js from /api/items -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section style="padding: 4rem 0; background: var(--bg-card); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);">
+      <div class="container">
+        <div class="text-center" style="max-width: 600px; margin: 0 auto 2.5rem;">
+          <span class="badge badge-category" style="margin-bottom: 0.5rem;">Categorized Listings</span>
+          <h2>Explore by Category</h2>
+          <p>Quickly locate your missing valuables by campus item classification.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 1.25rem;">
+          <div class="category-card" data-category="Electronics" style="background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem 0.75rem; text-align: center; cursor: pointer; transition: all var(--transition-fast);">
+            <div style="font-size: 2rem; margin-bottom: 0.4rem;">💻</div>
+            <strong style="font-size: 0.875rem;">Electronics</strong>
+          </div>
+          <div class="category-card" data-category="ID Cards" style="background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem 0.75rem; text-align: center; cursor: pointer; transition: all var(--transition-fast);">
+            <div style="font-size: 2rem; margin-bottom: 0.4rem;">🪪</div>
+            <strong style="font-size: 0.875rem;">ID Cards</strong>
+          </div>
+          <div class="category-card" data-category="Books" style="background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem 0.75rem; text-align: center; cursor: pointer; transition: all var(--transition-fast);">
+            <div style="font-size: 2rem; margin-bottom: 0.4rem;">📚</div>
+            <strong style="font-size: 0.875rem;">Books</strong>
+          </div>
+          <div class="category-card" data-category="Wallets" style="background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem 0.75rem; text-align: center; cursor: pointer; transition: all var(--transition-fast);">
+            <div style="font-size: 2rem; margin-bottom: 0.4rem;">👛</div>
+            <strong style="font-size: 0.875rem;">Wallets</strong>
+          </div>
+          <div class="category-card" data-category="Bags" style="background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem 0.75rem; text-align: center; cursor: pointer; transition: all var(--transition-fast);">
+            <div style="font-size: 2rem; margin-bottom: 0.4rem;">🎒</div>
+            <strong style="font-size: 0.875rem;">Bags</strong>
+          </div>
+          <div class="category-card" data-category="Keys" style="background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem 0.75rem; text-align: center; cursor: pointer; transition: all var(--transition-fast);">
+            <div style="font-size: 2rem; margin-bottom: 0.4rem;">🔑</div>
+            <strong style="font-size: 0.875rem;">Keys</strong>
+          </div>
+          <div class="category-card" data-category="Clothing" style="background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem 0.75rem; text-align: center; cursor: pointer; transition: all var(--transition-fast);">
+            <div style="font-size: 2rem; margin-bottom: 0.4rem;">👕</div>
+            <strong style="font-size: 0.875rem;">Clothing</strong>
+          </div>
+          <div class="category-card" data-category="Accessories" style="background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem 0.75rem; text-align: center; cursor: pointer; transition: all var(--transition-fast);">
+            <div style="font-size: 2rem; margin-bottom: 0.4rem;">⌚</div>
+            <strong style="font-size: 0.875rem;">Accessories</strong>
+          </div>
+          <div class="category-card" data-category="Other" style="background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem 0.75rem; text-align: center; cursor: pointer; transition: all var(--transition-fast);">
+            <div style="font-size: 2rem; margin-bottom: 0.4rem;">📦</div>
+            <strong style="font-size: 0.875rem;">Other</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section style="padding: 4.5rem 0;">
+      <div class="container">
+        <div class="text-center" style="max-width: 650px; margin: 0 auto 3rem;">
+          <span class="badge badge-category" style="margin-bottom: 0.5rem;">Transparent Process</span>
+          <h2>How the Portal Works</h2>
+          <p>A systematic, secure 4-step workflow to safely recover lost property on campus.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2rem;">
+          <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-sm);">
+            <div style="width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: 800; margin-bottom: 1rem;">1</div>
+            <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Submit Report</h3>
+            <p style="font-size: 0.9rem;">Fill in the item details, campus location, date, description, and upload a clear photograph.</p>
+          </div>
+          <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-sm);">
+            <div style="width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--secondary-light); color: var(--secondary); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: 800; margin-bottom: 1rem;">2</div>
+            <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Automated Match</h3>
+            <p style="font-size: 0.9rem;">Feature A scans existing lost and found reports to instantly alert users about possible duplicates.</p>
+          </div>
+          <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-sm);">
+            <div style="width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--warning-bg); color: var(--warning); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: 800; margin-bottom: 1rem;">3</div>
+            <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Claim &amp; Verify</h3>
+            <p style="font-size: 0.9rem;">The claimant provides verifiable ownership evidence (serial number, bill, specific marks) reviewed by the finder or admin.</p>
+          </div>
+          <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-sm);">
+            <div style="width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--success-bg); color: var(--success); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: 800; margin-bottom: 1rem;">4</div>
+            <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Secure Handover</h3>
+            <p style="font-size: 0.9rem;">Upon claim approval, items are safely handed over at the campus security office or department desk.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Campus Security Helpline Banner -->
+    <section style="padding: 3rem 0; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white;">
+      <div class="container" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;">
+        <div>
+          <h2 style="color: white; font-size: 1.75rem; margin-bottom: 0.25rem;">Need Urgent Assistance with Valuable Items?</h2>
+          <p style="color: rgba(255, 255, 255, 0.85); font-size: 0.95rem;">
+            Visit Campus Security Post 1 (Main Gate) or contact the Lost &amp; Found Office at Student Affairs.
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+          <a href="items.html?type=found" class="btn btn-outline" style="background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.3); color: white;">
+            Search Found Desk
+          </a>
+          <a href="report-lost.html" class="btn" style="background: white; color: var(--primary); font-weight: 700;">
+            File Report Now
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- University Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <div class="nav-brand" style="margin-bottom: 0.75rem;">
+            <div class="brand-badge">🎓</div>
+            <span class="brand-title">Sai University</span>
+          </div>
+          <p style="font-size: 0.875rem; line-height: 1.6; margin-bottom: 1rem;">
+            School of Computing and Data Science<br>
+            B.Tech Computer Science individual Project 2026–2027<br>
+            One Hub Chennai, OMR Campus, Tamil Nadu, India.
+          </p>
+          <span class="badge badge-category">Academic Project &bull; 20 Marks</span>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Portal Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="items.html">All Items</a></li>
+            <li><a href="report-lost.html">Report Lost Item</a></li>
+            <li><a href="report-found.html">Report Found Item</a></li>
+            <li><a href="claims.html">Manage Claims</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Account &amp; Role</h4>
+          <ul class="footer-links">
+            <li><a href="login.html">Student Login</a></li>
+            <li><a href="register.html">Student Registration</a></li>
+            <li><a href="dashboard.html">User Dashboard</a></li>
+            <li><a href="admin.html">Admin Console</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Campus Helpdesk</h4>
+          <p style="font-size: 0.85rem; line-height: 1.6; color: var(--text-muted); margin-bottom: 0.75rem;">
+            <strong>Lost &amp; Found Central Desk:</strong><br>
+            Ground Floor, Block B, Student Affairs<br>
+            Email: <a href="mailto:lostandfound@saiuniversity.edu.in" style="color: var(--primary);">lostandfound@saiuniversity.edu.in</a><br>
+            Phone: +91 44 6789 0123
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          &copy; 2026–2027 Sai University, Chennai. School of Computing and Data Science. All rights reserved.
+        </div>
+        <div>
+          Developed for B.Tech CS Individual Web Development Project.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

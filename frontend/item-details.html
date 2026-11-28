@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Item Details | Lost and Found Portal - Sai University</title>
+  <meta name="description" content="View verified item listing details and submit ownership claims.">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="nav-brand">
+        <div class="brand-badge">🎓</div>
+        <div class="brand-text">
+          <span class="brand-title">Sai University</span>
+          <span class="brand-subtitle">Lost &amp; Found Portal</span>
+        </div>
+      </a>
+
+      <nav>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="items.html" class="nav-link">Browse Items</a></li>
+          <li><a href="report-lost.html" class="nav-link">Report Lost</a></li>
+          <li><a href="report-found.html" class="nav-link">Report Found</a></li>
+          <li><a href="claims.html" class="nav-link">Claims</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="theme-toggle-btn" aria-label="Toggle theme">🌙</button>
+        <div id="navbar-auth-actions"></div>
+        <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main style="padding: 3rem 0 5rem;">
+    <div class="container">
+      <div style="margin-bottom: 1.5rem;">
+        <a href="items.html" style="font-size: 0.875rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 0.35rem;">
+          &larr; Back to Item Catalog
+        </a>
+      </div>
+
+      <!-- Item Details Container -->
+      <div id="item-details-container">
+        <div class="text-center" style="padding: 4rem;">
+          <span class="loading-spinner"></span>
+          <p style="margin-top: 0.75rem; color: var(--text-muted);">Retrieving item details...</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Claim Submission Modal -->
+  <div class="modal-backdrop" id="claim-modal-backdrop">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Submit Ownership Claim</h3>
+        <button class="modal-close-btn" id="claim-modal-close">&times;</button>
+      </div>
+      <form id="claim-form">
+        <div class="modal-body">
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+            To prevent fraudulent handovers, university policy requires valid proof of ownership prior to release.
+          </p>
+
+          <div class="form-group">
+            <label for="claim-proof" class="form-label">Proof of Ownership Description *</label>
+            <textarea id="claim-proof" class="form-control" placeholder="Describe specific details only the true owner would know (e.g. wallpapers, contents, purchase invoice date, case colour, passcodes or IMEI)..." required></textarea>
+            <span class="form-help">Provide clear verifiable details.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="claim-marks" class="form-label">Unique Identifying Marks / Scratches / Serial No.</label>
+            <input type="text" id="claim-marks" class="form-control" placeholder="e.g. Initials AR scratched on corner, serial suffix #4920">
+          </div>
+
+          <div class="form-group">
+            <label for="claim-phone" class="form-label">Verification Contact Phone Number *</label>
+            <input type="tel" id="claim-phone" class="form-control" placeholder="+91 98765 43210" required>
+            <span class="form-help">Campus security or finder will reach you on this number.</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-sm" id="claim-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Submit Ownership Claim</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- University Footer -->
+  <footer class="footer">
+    <div class="container text-center" style="font-size: 0.825rem; color: var(--text-dim);">
+      &copy; 2026–2027 Sai University, Chennai &bull; School of Computing and Data Science
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/item-details.js"></script>
+</body>
+</html>
