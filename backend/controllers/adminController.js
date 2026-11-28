@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const Item = require('../models/Item');
 const Claim = require('../models/Claim');
+const { escapeRegex } = require('../utils/security');
 
 // @desc    Get complete admin dashboard analytics and counts
 // @route   GET /api/admin/dashboard
@@ -98,8 +99,8 @@ const getAllUsers = async (req, res, next) => {
       query.role = role;
     }
 
-    if (search) {
-      const regex = new RegExp(search, 'i');
+    if (search && search.trim() !== '') {
+      const regex = new RegExp(escapeRegex(search.trim()), 'i');
       query.$or = [{ name: regex }, { email: regex }, { studentId: regex }];
     }
 
@@ -169,8 +170,8 @@ const getAdminItems = async (req, res, next) => {
     if (category && category !== 'All') query.category = category;
     if (location && location !== 'All') query.location = location;
 
-    if (search) {
-      const regex = new RegExp(search, 'i');
+    if (search && search.trim() !== '') {
+      const regex = new RegExp(escapeRegex(search.trim()), 'i');
       query.$or = [{ title: regex }, { description: regex }];
     }
 
@@ -215,30 +216,50 @@ const getAdminClaims = async (req, res, next) => {
 
 // @desc    Initialize first admin account securely
 // @route   POST /api/admin/initialize
-// @access  Public (Protected by Admin Initialization Secret)
+// @access  Public (Protected by Admin Initialization Secret; disabled once an admin exists)
 const initializeFirstAdmin = async (req, res, next) => {
   try {
     const { adminSecret, name, email, studentId, phone, password } = req.body;
 
-    // Check secret key
-    const expectedSecret =
-      process.env.ADMIN_INIT_SECRET || 'sai_univ_admin_init_secret_2026';
+    const expectedSecret = process.env.ADMIN_INIT_SECRET;
+    if (!expectedSecret || !expectedSecret.trim()) {
+      return res.status(503).json({
+        success: false,
+        message: 'Administrator initialization is not configured on this server.'
+      });
+    }
 
-    if (adminSecret !== expectedSecret) {
+    if (!adminSecret || adminSecret !== expectedSecret) {
       return res.status(403).json({
         success: false,
         message: 'Invalid administrator initialization key.'
       });
     }
 
-    const existingAdmin = await User.findOne({ email: email.toLowerCase() });
-    if (existingAdmin) {
-      existingAdmin.role = 'admin';
-      await existingAdmin.save();
+    // Disallow once an admin account already exists
+    const existingAdminAccount = await User.exists({ role: 'admin' });
+    if (existingAdminAccount) {
+      return res.status(403).json({
+        success: false,
+        message: 'An administrator account already exists. Initialization is disabled.'
+      });
+    }
+
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email and password are required to initialize the administrator account.'
+      });
+    }
+
+    const existingUser = await User.findOne({ email: email.toLowerCase() });
+    if (existingUser) {
+      existingUser.role = 'admin';
+      await existingUser.save();
       return res.json({
         success: true,
         message: 'Existing user was successfully promoted to Administrator.',
-        user: { email: existingAdmin.email, role: existingAdmin.role }
+        user: { email: existingUser.email, role: existingUser.role }
       });
     }
 
@@ -247,7 +268,7 @@ const initializeFirstAdmin = async (req, res, next) => {
       email: email.toLowerCase(),
       studentId: studentId ? studentId.toUpperCase() : 'ADMIN001',
       phone: phone || '+91 98765 43210',
-      password: password || 'Admin@SaiUniv2026',
+      password,
       role: 'admin',
       department: 'Campus Administration & Student Affairs'
     });

@@ -1,11 +1,12 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../utils/security');
 
 // Generate JWT Token
 const generateToken = (id) => {
   return jwt.sign(
     { id },
-    process.env.JWT_SECRET || 'sai_university_lost_and_found_jwt_secret_key_2026',
+    getJwtSecret(),
     { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
   );
 };
@@ -15,7 +16,7 @@ const generateToken = (id) => {
 // @access  Public
 const registerUser = async (req, res, next) => {
   try {
-    const { name, email, studentId, phone, password, confirmPassword, role } = req.body;
+    const { name, email, studentId, phone, password, confirmPassword, role, department } = req.body;
 
     if (!name || !email || !studentId || !phone || !password) {
       return res.status(400).json({
@@ -24,7 +25,7 @@ const registerUser = async (req, res, next) => {
       });
     }
 
-    if (confirmPassword && password !== confirmPassword) {
+    if (confirmPassword !== undefined && password !== confirmPassword) {
       return res.status(400).json({
         success: false,
         message: 'Passwords do not match. Please re-enter.'
@@ -62,7 +63,8 @@ const registerUser = async (req, res, next) => {
       studentId: studentId.toUpperCase(),
       phone,
       password,
-      role: assignedRole
+      role: assignedRole,
+      department: department || undefined
     });
 
     const token = generateToken(user._id);
@@ -228,9 +230,20 @@ const updateProfile = async (req, res, next) => {
   }
 };
 
+// @desc    Logout user / clear session
+// @route   POST /api/auth/logout
+// @access  Public
+const logoutUser = async (req, res) => {
+  res.json({
+    success: true,
+    message: 'User logged out successfully.'
+  });
+};
+
 module.exports = {
   registerUser,
   loginUser,
+  logoutUser,
   getMe,
   updateProfile
 };

@@ -18,18 +18,29 @@ async function findSimilarItems({ title, category, location, type, excludeId }) 
   // Target opposite type (lost <-> found) plus same type to catch duplicate reports
   const oppositeType = type === 'lost' ? 'found' : 'lost';
 
+  const orConditions = [];
+  if (category) {
+    orConditions.push({ category: category });
+  }
+  if (location) {
+    orConditions.push({ location: location });
+  }
+  if (keywords.length > 0) {
+    orConditions.push({
+      title: {
+        $regex: keywords.join('|'),
+        $options: 'i'
+      }
+    });
+  }
+
+  if (orConditions.length === 0) {
+    return [];
+  }
+
   const query = {
     status: 'active',
-    $or: [
-      { category: category },
-      { location: location },
-      {
-        title: {
-          $regex: keywords.join('|'),
-          $options: 'i'
-        }
-      }
-    ]
+    $or: orConditions
   };
 
   if (excludeId) {
@@ -37,7 +48,8 @@ async function findSimilarItems({ title, category, location, type, excludeId }) 
   }
 
   const candidates = await Item.find(query)
-    .populate('reportedBy', 'name email studentId')
+    .populate('reportedBy', 'name')
+    .select('-contactInfo')
     .limit(20)
     .lean();
 

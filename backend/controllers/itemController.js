@@ -1,5 +1,65 @@
+const path = require('path');
+const fs = require('fs');
 const Item = require('../models/Item');
+const Claim = require('../models/Claim');
 const { findSimilarItems } = require('../utils/duplicateChecker');
+const { escapeRegex } = require('../utils/security');
+
+const UPLOADS_DIR = path.resolve(__dirname, '../uploads');
+
+// Safely delete an uploaded file only if it resides strictly inside backend/uploads
+function safelyDeleteUploadedImage(imagePath) {
+  if (!imagePath || typeof imagePath !== 'string' || !imagePath.startsWith('/uploads/')) {
+    return;
+  }
+  const filename = path.basename(imagePath);
+  if (!filename || filename === '.gitkeep' || imagePath !== `/uploads/${filename}`) {
+    return;
+  }
+  const resolvedPath = path.resolve(UPLOADS_DIR, filename);
+  if (!resolvedPath.startsWith(UPLOADS_DIR + path.sep)) {
+    return;
+  }
+  try {
+    if (fs.existsSync(resolvedPath) && fs.statSync(resolvedPath).isFile()) {
+      fs.unlinkSync(resolvedPath);
+    }
+  } catch (err) {
+    console.warn(`[Uploads Cleanup] Failed to remove ${filename}:`, err.message);
+  }
+}
+
+// Strip sensitive contactInfo and reporter PII unless requester is owner, admin, or approved claimant
+function sanitizeItemForUser(itemDoc, reqUser, isApprovedClaimant = false) {
+  const item = typeof itemDoc.toObject === 'function' ? itemDoc.toObject() : { ...itemDoc };
+  const reporterId = item.reportedBy?._id
+    ? item.reportedBy._id.toString()
+    : item.reportedBy
+    ? item.reportedBy.toString()
+    : null;
+
+  const isOwner = Boolean(reqUser && reporterId && reporterId === reqUser.id);
+  const isAdmin = Boolean(reqUser && reqUser.role === 'admin');
+
+  if (isOwner || isAdmin || isApprovedClaimant) {
+    return item;
+  }
+
+  delete item.contactInfo;
+  if (item.reportedBy && typeof item.reportedBy === 'object') {
+    item.reportedBy = {
+      _id: item.reportedBy._id,
+      name: item.reportedBy.name
+    };
+  }
+  if (item.resolvedBy && typeof item.resolvedBy === 'object') {
+    item.resolvedBy = {
+      _id: item.resolvedBy._id,
+      name: item.resolvedBy.name
+    };
+  }
+  return item;
+}
 
 // @desc    Create a new lost or found item report
 // @route   POST /api/items
@@ -90,7 +150,7 @@ const getItems = async (req, res, next) => {
 
     // Search filter (keyword in title or description)
     if (search && search.trim() !== '') {
-      const regex = new RegExp(search.trim(), 'i');
+      const regex = new RegExp(escapeRegex(search.trim()), 'i');
       query.$or = [
         { title: regex },
         { description: regex },
@@ -142,11 +202,8 @@ const getItems = async (req, res, next) => {
       .limit(limitNum)
       .lean();
 
-    // Sanitize sensitive contact info for found items when viewed publicly
-    const sanitizedItems = items.map((item) => {
-      // If user is not authenticated or not owner/admin, keep contact info concise
-      return item;
-    });
+    // Sanitize sensitive contact info and reporter PII for unauthorized viewers
+    const sanitizedItems = items.map((item) => sanitizeItemForUser(item, req.user));
 
     res.json({
       success: true,
@@ -163,7 +220,7 @@ const getItems = async (req, res, next) => {
 
 // @desc    Get single item details
 // @route   GET /api/items/:id
-// @access  Public
+// @access  Public (sensitive contact details restricted to authorized users)
 const getItemById = async (req, res, next) => {
   try {
     const item = await Item.findById(req.params.id)
@@ -177,6 +234,20 @@ const getItemById = async (req, res, next) => {
       });
     }
 
+    let isApprovedClaimant = false;
+    if (req.user) {
+      const reporterId = item.reportedBy?._id
+        ? item.reportedBy._id.toString()
+        : item.reportedBy?.toString();
+      if (reporterId !== req.user.id && req.user.role !== 'admin') {
+        isApprovedClaimant = Boolean(
+          await Claim.exists({ item: item._id, claimant: req.user.id, status: 'approved' })
+        );
+      }
+    }
+
+    const sanitizedItem = sanitizeItemForUser(item, req.user, isApprovedClaimant);
+
     // Find similar matches for this item to show suggestions on details page
     const potentialDuplicates = await findSimilarItems({
       title: item.title,
@@ -188,7 +259,7 @@ const getItemById = async (req, res, next) => {
 
     res.json({
       success: true,
-      item,
+      item: sanitizedItem,
       potentialDuplicates
     });
   } catch (error) {
@@ -247,11 +318,16 @@ const updateItem = async (req, res, next) => {
       }
     }
 
+    const previousImage = item.image;
     if (req.file) {
       item.image = `/uploads/${req.file.filename}`;
     }
 
     await item.save();
+
+    if (req.file && previousImage && previousImage !== item.image) {
+      safelyDeleteUploadedImage(previousImage);
+    }
 
     res.json({
       success: true,
@@ -288,11 +364,13 @@ const deleteItem = async (req, res, next) => {
       });
     }
 
+    await Claim.deleteMany({ item: item._id });
+    safelyDeleteUploadedImage(item.image);
     await item.deleteOne();
 
     res.json({
       success: true,
-      message: 'Item listing deleted successfully.'
+      message: 'Item listing and associated claims deleted successfully.'
     });
   } catch (error) {
     next(error);

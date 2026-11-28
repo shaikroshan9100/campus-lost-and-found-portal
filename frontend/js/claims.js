@@ -82,16 +82,16 @@ async function loadIncomingClaims() {
 
         return `
         <tr>
-          <td><strong>${itemTitle}</strong></td>
-          <td>${claimantName} (${claimantId})</td>
-          <td>${c.contactPhone}</td>
-          <td>${formatDate(c.createdAt)}</td>
-          <td><span class="badge ${statusBadge}">${c.status.toUpperCase()}</span></td>
+          <td><strong>${escapeHtml(itemTitle)}</strong></td>
+          <td>${escapeHtml(claimantName)} (${escapeHtml(claimantId)})</td>
+          <td>${escapeHtml(c.contactPhone)}</td>
+          <td>${escapeHtml(formatDate(c.createdAt))}</td>
+          <td><span class="badge ${statusBadge}">${escapeHtml((c.status || '').toUpperCase())}</span></td>
           <td>
             ${
               c.status === 'pending'
-                ? `<button class="btn btn-primary btn-sm btn-review-incoming" data-id="${c._id}" data-item="${escapeHtml(itemTitle)}" data-claimant="${escapeHtml(claimantName)}" data-phone="${c.contactPhone}" data-proof="${escapeHtml(c.proofDescription)}" data-marks="${escapeHtml(c.identifyingMarks || 'None')}">Review Proof</button>`
-                : `<span style="font-size: 0.8rem; color: var(--text-muted);">${c.reviewNotes || 'Decision finalized'}</span>`
+                ? `<button class="btn btn-primary btn-sm btn-review-incoming" data-id="${escapeHtml(c._id)}" data-item="${escapeHtml(itemTitle)}" data-claimant="${escapeHtml(claimantName)}" data-phone="${escapeHtml(c.contactPhone)}" data-proof="${escapeHtml(c.proofDescription)}" data-marks="${escapeHtml(c.identifyingMarks || 'None')}">Review Proof</button>`
+                : `<span style="font-size: 0.8rem; color: var(--text-muted);">${escapeHtml(c.reviewNotes || 'Decision finalized')}</span>`
             }
           </td>
         </tr>
@@ -105,7 +105,7 @@ async function loadIncomingClaims() {
       });
     });
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="6" class="text-center" style="color: var(--danger);">Failed to load incoming claims: ${err.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" class="text-center" style="color: var(--danger);">Failed to load incoming claims: ${escapeHtml(err.message)}</td></tr>`;
   }
 }
 
@@ -142,21 +142,25 @@ async function loadMySubmittedClaims() {
             ? 'badge-rejected'
             : 'badge-pending';
 
+        const proofPreview = c.proofDescription
+          ? c.proofDescription.substring(0, 70) + (c.proofDescription.length > 70 ? '...' : '')
+          : '';
+
         return `
         <tr>
           <td>
-            ${itemId ? `<a href="item-details.html?id=${itemId}" style="color: var(--primary); font-weight: 600;">${itemTitle}</a>` : itemTitle}
+            ${itemId ? `<a href="item-details.html?id=${encodeURIComponent(itemId)}" style="color: var(--primary); font-weight: 600;">${escapeHtml(itemTitle)}</a>` : escapeHtml(itemTitle)}
           </td>
-          <td>${formatDate(c.createdAt)}</td>
-          <td>${c.proofDescription.substring(0, 70)}...</td>
-          <td><span class="badge ${statusBadge}">${c.status.toUpperCase()}</span></td>
-          <td><span style="font-size: 0.825rem; color: var(--text-muted);">${c.reviewNotes || 'Pending verification with finder/admin'}</span></td>
+          <td>${escapeHtml(formatDate(c.createdAt))}</td>
+          <td>${escapeHtml(proofPreview)}</td>
+          <td><span class="badge ${statusBadge}">${escapeHtml((c.status || '').toUpperCase())}</span></td>
+          <td><span style="font-size: 0.825rem; color: var(--text-muted);">${escapeHtml(c.reviewNotes || 'Pending verification with finder/admin')}</span></td>
         </tr>
       `;
       })
       .join('');
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="5" class="text-center" style="color: var(--danger);">Failed to load submitted claims: ${err.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" class="text-center" style="color: var(--danger);">Failed to load submitted claims: ${escapeHtml(err.message)}</td></tr>`;
   }
 }
 
@@ -212,9 +216,4 @@ function openReporterReviewModal(btn) {
   document.getElementById('reporter-review-notes').value = '';
 
   backdrop.classList.add('show');
-}
-
-function escapeHtml(text) {
-  if (!text) return '';
-  return text.replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 }

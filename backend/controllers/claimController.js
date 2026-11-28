@@ -23,6 +23,14 @@ const createClaim = async (req, res, next) => {
       });
     }
 
+    // Prevent claiming items that are already claimed, resolved, or inactive
+    if (item.status !== 'active') {
+      return res.status(400).json({
+        success: false,
+        message: `This item is currently '${item.status}' and is no longer available to claim.`
+      });
+    }
+
     // Prevent reporting user from claiming their own item
     if (item.reportedBy.toString() === req.user.id) {
       return res.status(400).json({
@@ -129,8 +137,10 @@ const getClaimById = async (req, res, next) => {
     }
 
     // Access check: only claimant, item reporter, or admin can view
-    const isClaimant = claim.claimant._id.toString() === req.user.id;
-    const isReporter = claim.item.reportedBy._id.toString() === req.user.id;
+    const isClaimant = Boolean(claim.claimant && claim.claimant._id.toString() === req.user.id);
+    const isReporter = Boolean(
+      claim.item && claim.item.reportedBy && claim.item.reportedBy._id.toString() === req.user.id
+    );
     const isAdmin = req.user.role === 'admin';
 
     if (!isClaimant && !isReporter && !isAdmin) {
@@ -168,6 +178,13 @@ const updateClaimStatus = async (req, res, next) => {
       return res.status(404).json({
         success: false,
         message: 'Claim not found.'
+      });
+    }
+
+    if (!claim.item) {
+      return res.status(404).json({
+        success: false,
+        message: 'Associated item has been deleted and can no longer be reviewed.'
       });
     }
 

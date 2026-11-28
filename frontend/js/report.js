@@ -134,12 +134,12 @@ function initDuplicateCheck() {
               (d) => `
             <div class="duplicate-item-row">
               <div class="duplicate-item-info">
-                <strong><a href="item-details.html?id=${d.item._id}" target="_blank" style="color: var(--primary);">${d.item.title}</a></strong>
+                <strong><a href="item-details.html?id=${encodeURIComponent(d.item._id)}" target="_blank" style="color: var(--primary);">${escapeHtml(d.item.title)}</a></strong>
                 <span style="font-size: 0.775rem; color: var(--text-muted);">
-                  ${d.item.type.toUpperCase()} &bull; 📍 ${d.item.location} &bull; ${d.matchReasons.join(', ')} (${d.score}% match)
+                  ${escapeHtml((d.item.type || '').toUpperCase())} &bull; 📍 ${escapeHtml(d.item.location)} &bull; ${escapeHtml((d.matchReasons || []).join(', '))} (${escapeHtml(d.score)}% match)
                 </span>
               </div>
-              <a href="item-details.html?id=${d.item._id}" target="_blank" class="btn btn-outline btn-sm">Inspect &rarr;</a>
+              <a href="item-details.html?id=${encodeURIComponent(d.item._id)}" target="_blank" class="btn btn-outline btn-sm">Inspect &rarr;</a>
             </div>
           `
             )

@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { getJwtSecret } = require('../utils/security');
 
 // Protect routes: verifies JWT token
 const protect = async (req, res, next) => {
@@ -11,10 +12,7 @@ const protect = async (req, res, next) => {
   ) {
     try {
       token = req.headers.authorization.split(' ')[1];
-      const decoded = jwt.verify(
-        token,
-        process.env.JWT_SECRET || 'sai_university_lost_and_found_jwt_secret_key_2026'
-      );
+      const decoded = jwt.verify(token, getJwtSecret());
 
       req.user = await User.findById(decoded.id).select('-password');
       if (!req.user) {
@@ -72,10 +70,7 @@ const optionalAuth = async (req, res, next) => {
   ) {
     try {
       token = req.headers.authorization.split(' ')[1];
-      const decoded = jwt.verify(
-        token,
-        process.env.JWT_SECRET || 'sai_university_lost_and_found_jwt_secret_key_2026'
-      );
+      const decoded = jwt.verify(token, getJwtSecret());
       req.user = await User.findById(decoded.id).select('-password');
     } catch (err) {
       // Ignore token validation failure in optionalAuth

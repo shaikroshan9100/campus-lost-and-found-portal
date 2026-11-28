@@ -36,7 +36,7 @@ async function fetchItemDetails(itemId) {
       <div class="empty-state">
         <div class="empty-state-icon">⚠️</div>
         <h3 class="empty-state-title">Item Not Found</h3>
-        <p class="empty-state-desc">${err.message || 'This item listing may have been removed or does not exist.'}</p>
+        <p class="empty-state-desc">${escapeHtml(err.message || 'This item listing may have been removed or does not exist.')}</p>
         <a href="items.html" class="btn btn-primary btn-sm">Return to Catalog</a>
       </div>
     `;
@@ -72,8 +72,9 @@ function renderItemDetails(item, duplicates) {
   };
   const catIcon = categoryIcons[item.category] || '📦';
 
-  const imageHtml = item.image
-    ? `<img src="${item.image}" alt="${item.title}" style="width: 100%; height: 100%; object-fit: contain; border-radius: var(--radius-md);">`
+  const imageUrl = typeof getAssetUrl === 'function' ? getAssetUrl(item.image) : (item.image || '');
+  const imageHtml = imageUrl
+    ? `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(item.title)}" style="width: 100%; height: 100%; object-fit: contain; border-radius: var(--radius-md);">`
     : `<div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; font-size:4.5rem; opacity:0.6;">
         ${catIcon}
         <span style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;">No photograph provided</span>
@@ -96,12 +97,12 @@ function renderItemDetails(item, duplicates) {
               (d) => `
             <div class="duplicate-item-row">
               <div class="duplicate-item-info">
-                <strong><a href="item-details.html?id=${d.item._id}" style="color: var(--primary); text-decoration: underline;">${d.item.title}</a></strong>
+                <strong><a href="item-details.html?id=${encodeURIComponent(d.item._id)}" style="color: var(--primary); text-decoration: underline;">${escapeHtml(d.item.title)}</a></strong>
                 <span style="font-size: 0.775rem; color: var(--text-muted);">
-                  ${d.item.type.toUpperCase()} &bull; 📍 ${d.item.location} &bull; ${d.matchReasons.join(', ')} (${d.score}% match)
+                  ${escapeHtml((d.item.type || '').toUpperCase())} &bull; 📍 ${escapeHtml(d.item.location)} &bull; ${escapeHtml((d.matchReasons || []).join(', '))} (${escapeHtml(d.score)}% match)
                 </span>
               </div>
-              <a href="item-details.html?id=${d.item._id}" class="btn btn-outline btn-sm">Inspect &rarr;</a>
+              <a href="item-details.html?id=${encodeURIComponent(d.item._id)}" class="btn btn-outline btn-sm">Inspect &rarr;</a>
             </div>
           `
             )
@@ -117,6 +118,33 @@ function renderItemDetails(item, duplicates) {
     actionButtonHtml = `
       <div style="background: var(--success-bg); border: 1px solid var(--success-border); border-radius: var(--radius-md); padding: 1rem; color: var(--success); font-weight: 600;">
         ✓ This item has been verified and returned to its rightful owner.
+      </div>
+    `;
+  } else if (item.status === 'claimed') {
+    if (isReporter || isAdmin) {
+      actionButtonHtml = `
+        <div style="background: var(--warning-bg); border: 1px solid var(--warning-border); border-radius: var(--radius-md); padding: 0.85rem 1rem; color: var(--warning); font-weight: 600; margin-bottom: 1rem;">
+          ⏳ A claim has been approved for this item. Mark as resolved once handover is complete.
+        </div>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <button class="btn btn-success" id="btn-mark-resolved">Mark as Resolved</button>
+          <button class="btn btn-danger btn-outline" id="btn-delete-item">Delete Listing</button>
+        </div>
+      `;
+    } else {
+      actionButtonHtml = `
+        <div style="background: var(--warning-bg); border: 1px solid var(--warning-border); border-radius: var(--radius-md); padding: 1rem; color: var(--warning); font-weight: 600; margin-bottom: 0.75rem;">
+          ⏳ This item currently has an approved claim and is no longer available for new claims.
+        </div>
+        <button class="btn btn-outline btn-lg" disabled style="opacity: 0.6; cursor: not-allowed;">
+          Item Unavailable (Claimed)
+        </button>
+      `;
+    }
+  } else if (item.status !== 'active') {
+    actionButtonHtml = `
+      <div style="background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; color: var(--text-muted); font-weight: 600;">
+        This listing is currently inactive and cannot be claimed.
       </div>
     `;
   } else if (isReporter) {
@@ -154,45 +182,45 @@ function renderItemDetails(item, duplicates) {
           ${imageHtml}
         </div>
         <div style="margin-top: 1.25rem; display: flex; gap: 0.5rem; justify-content: space-between; align-items: center;">
-          <span class="badge ${typeBadgeClass}" style="font-size: 0.85rem; padding: 0.35rem 0.85rem;">${item.type.toUpperCase()}</span>
-          <span class="badge ${statusBadgeClass}" style="font-size: 0.85rem; padding: 0.35rem 0.85rem;">${item.status}</span>
+          <span class="badge ${typeBadgeClass}" style="font-size: 0.85rem; padding: 0.35rem 0.85rem;">${escapeHtml((item.type || '').toUpperCase())}</span>
+          <span class="badge ${statusBadgeClass}" style="font-size: 0.85rem; padding: 0.35rem 0.85rem;">${escapeHtml(item.status)}</span>
         </div>
       </div>
 
       <!-- Right Column: Info & Actions -->
       <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; box-shadow: var(--shadow-md);">
         <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-          <span class="badge badge-category" style="font-size: 0.85rem;">${item.category}</span>
-          <span style="font-size: 0.8rem; color: var(--text-muted);">&bull; Reported ${timeAgo(item.createdAt)}</span>
+          <span class="badge badge-category" style="font-size: 0.85rem;">${escapeHtml(item.category)}</span>
+          <span style="font-size: 0.8rem; color: var(--text-muted);">&bull; Reported ${escapeHtml(timeAgo(item.createdAt))}</span>
         </div>
 
-        <h1 style="font-size: 2rem; margin-bottom: 1rem; color: var(--text-main);">${item.title}</h1>
+        <h1 style="font-size: 2rem; margin-bottom: 1rem; color: var(--text-main);">${escapeHtml(item.title)}</h1>
 
         <div style="background: var(--bg-card-subtle); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem;">
           <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.925rem;">
             <span>📍 Campus Location:</span>
-            <strong>${item.location}</strong>
-            ${item.locationDetails ? `<span style="color: var(--text-muted);">(${item.locationDetails})</span>` : ''}
+            <strong>${escapeHtml(item.location)}</strong>
+            ${item.locationDetails ? `<span style="color: var(--text-muted);">(${escapeHtml(item.locationDetails)})</span>` : ''}
           </div>
           <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.925rem;">
             <span>📅 Incident Date:</span>
-            <strong>${formatDate(item.date)}</strong>
+            <strong>${escapeHtml(formatDate(item.date))}</strong>
           </div>
           <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.925rem;">
             <span>👤 Reported By:</span>
-            <strong>${item.reportedBy ? item.reportedBy.name : 'University Member'}</strong>
-            ${item.reportedBy && item.reportedBy.studentId ? `<span class="badge badge-category">${item.reportedBy.studentId}</span>` : ''}
+            <strong>${escapeHtml(item.reportedBy && item.reportedBy.name ? item.reportedBy.name : 'University Member')}</strong>
+            ${item.reportedBy && item.reportedBy.studentId ? `<span class="badge badge-category">${escapeHtml(item.reportedBy.studentId)}</span>` : ''}
           </div>
         </div>
 
         <div style="margin-bottom: 1.75rem;">
           <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Item Description</h3>
-          <p style="font-size: 0.95rem; line-height: 1.6; color: var(--text-main); white-space: pre-wrap;">${item.description}</p>
+          <p style="font-size: 0.95rem; line-height: 1.6; color: var(--text-main); white-space: pre-wrap;">${escapeHtml(item.description)}</p>
         </div>
 
         <div style="margin-bottom: 2rem;">
           <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Contact Information</h3>
-          <p style="font-size: 0.9rem; color: var(--text-muted);">${item.contactInfo || 'Contact via claims portal'}</p>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">${escapeHtml(item.contactInfo || 'Protected — visible to the reporter, campus administrators, or approved claimants via the claims workflow.')}</p>
         </div>
 
         <div class="item-action-area">

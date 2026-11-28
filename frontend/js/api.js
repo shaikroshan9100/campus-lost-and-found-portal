@@ -3,7 +3,56 @@
  * Central API Client and UI Utilities
  */
 
-const API_BASE = '/api';
+// Central API and Backend Host Configuration
+// - Uses optional window.__APP_CONFIG__.BACKEND_ORIGIN if explicitly provided.
+// - If opened via file:// or a local frontend-only dev server (e.g. Live Server 5500/5501/3000/5173/8080),
+//   direct API requests to the local Express backend on port 5000.
+// - Otherwise (Express on port 5000 or deployed production origins on ports 80/443/10000/etc.), use same-origin ('').
+const BACKEND_ORIGIN = (() => {
+  if (typeof window === 'undefined' || !window.location) return '';
+  if (window.__APP_CONFIG__ && typeof window.__APP_CONFIG__.BACKEND_ORIGIN === 'string') {
+    return window.__APP_CONFIG__.BACKEND_ORIGIN.replace(/\/+$/, '');
+  }
+  if (window.location.protocol === 'file:') {
+    return 'http://localhost:5000';
+  }
+  const localDevPorts = ['5500', '5501', '5502', '3000', '5173', '8080'];
+  const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  if (isLocalHost && localDevPorts.includes(window.location.port)) {
+    return `http://${window.location.hostname}:5000`;
+  }
+  return '';
+})();
+
+const API_BASE = `${BACKEND_ORIGIN}/api`;
+
+// Safely escape HTML special characters to prevent Stored XSS
+function escapeHtml(value) {
+  if (value === null || value === undefined) return '';
+  return String(value).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[ch]);
+}
+
+// Resolve static assets safely (such as uploaded item images)
+function getAssetUrl(path) {
+  if (!path || typeof path !== 'string') return '';
+  const trimmed = path.trim();
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('data:image/')) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('/') || !trimmed.includes(':')) {
+    return `${BACKEND_ORIGIN}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
+  }
+  return '';
+}
 
 // Authentication Storage Keys
 const TOKEN_KEY = 'sai_campus_token';
@@ -70,8 +119,33 @@ async function apiRequest(endpoint, options = {}) {
   };
 
   try {
-    const response = await fetch(url, config);
-    const data = await response.json();
+    let response;
+    try {
+      response = await fetch(url, config);
+    } catch (networkErr) {
+      console.error(`[API Network Error] ${endpoint}:`, networkErr);
+      const targetOrigin = BACKEND_ORIGIN || (typeof window !== 'undefined' ? window.location.origin : '');
+      throw new Error(
+        `Unable to connect to backend server${targetOrigin ? ` at ${targetOrigin}` : ''}. Please ensure the backend service is running.`
+      );
+    }
+
+    const text = await response.text();
+    let data = {};
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch (parseErr) {
+        if (!response.ok) {
+          throw new Error(
+            `Server returned HTTP ${response.status} (${response.statusText || 'Error'}). Response: ${text.slice(0, 120)}`
+          );
+        }
+        throw new Error('Received non-JSON response from server.');
+      }
+    } else if (!response.ok) {
+      throw new Error(`Server returned HTTP ${response.status} (${response.statusText || 'Empty response'})`);
+    }
 
     if (!response.ok) {
       if (response.status === 401) {
@@ -114,10 +188,14 @@ function showToast(message, type = 'info', duration = 4000) {
 
   const toast = document.createElement('div');
   toast.className = `toast toast-${type}`;
-  toast.innerHTML = `
-    <span class="toast-icon">${icons[type] || 'ℹ'}</span>
-    <div class="toast-message">${message}</div>
-  `;
+  const iconSpan = document.createElement('span');
+  iconSpan.className = 'toast-icon';
+  iconSpan.textContent = icons[type] || 'ℹ';
+  const msgDiv = document.createElement('div');
+  msgDiv.className = 'toast-message';
+  msgDiv.textContent = message;
+  toast.appendChild(iconSpan);
+  toast.appendChild(msgDiv);
 
   container.appendChild(toast);
 
@@ -145,15 +223,15 @@ function showConfirmDialog({ title, message, confirmText = 'Confirm', cancelText
   modalBackdrop.innerHTML = `
     <div class="modal-content" style="max-width: 440px;">
       <div class="modal-header">
-        <h3 class="modal-title">${title}</h3>
+        <h3 class="modal-title">${escapeHtml(title)}</h3>
         <button class="modal-close-btn" id="confirm-modal-close">&times;</button>
       </div>
       <div class="modal-body">
-        <p style="color: var(--text-muted); font-size: 0.95rem;">${message}</p>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">${escapeHtml(message)}</p>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-outline btn-sm" id="confirm-btn-cancel">${cancelText}</button>
-        <button class="btn ${isDanger ? 'btn-danger' : 'btn-primary'} btn-sm" id="confirm-btn-action">${confirmText}</button>
+        <button class="btn btn-outline btn-sm" id="confirm-btn-cancel">${escapeHtml(cancelText)}</button>
+        <button class="btn ${isDanger ? 'btn-danger' : 'btn-primary'} btn-sm" id="confirm-btn-action">${escapeHtml(confirmText)}</button>
       </div>
     </div>
   `;
@@ -232,39 +310,52 @@ function createItemCardElement(item) {
 
   const catIcon = categoryIcons[item.category] || '📦';
 
-  const imageHtml = item.image
-    ? `<img src="${item.image}" alt="${item.title}" class="card-img" onerror="this.onerror=null; this.src=''; this.parentElement.innerHTML='<span class=\\'card-img-placeholder\\'>${catIcon}</span>';">`
+  const imageUrl = getAssetUrl(item.image);
+  const imageHtml = imageUrl
+    ? `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(item.title)}" class="card-img">`
     : `<span class="card-img-placeholder">${catIcon}</span>`;
 
   card.innerHTML = `
     <div class="card-img-container">
       ${imageHtml}
-      <span class="badge ${typeBadgeClass} card-type-badge">${typeText}</span>
-      <span class="badge ${statusBadgeClass} card-status-badge">${item.status}</span>
+      <span class="badge ${typeBadgeClass} card-type-badge">${escapeHtml(typeText)}</span>
+      <span class="badge ${statusBadgeClass} card-status-badge">${escapeHtml(item.status)}</span>
     </div>
     <div class="card-body">
       <div class="card-meta">
-        <span class="badge badge-category">${item.category}</span>
-        <span>${timeAgo(item.createdAt)}</span>
+        <span class="badge badge-category">${escapeHtml(item.category)}</span>
+        <span>${escapeHtml(timeAgo(item.createdAt))}</span>
       </div>
-      <h3 class="card-title">${item.title}</h3>
-      <p class="card-description">${item.description}</p>
+      <h3 class="card-title">${escapeHtml(item.title)}</h3>
+      <p class="card-description">${escapeHtml(item.description)}</p>
       <div class="card-details">
         <div class="card-detail-item">
-          <span>📍</span> <strong>${item.location}</strong>
-          ${item.locationDetails ? `&bull; <span style="color: var(--text-dim);">${item.locationDetails}</span>` : ''}
+          <span>📍</span> <strong>${escapeHtml(item.location)}</strong>
+          ${item.locationDetails ? `&bull; <span style="color: var(--text-dim);">${escapeHtml(item.locationDetails)}</span>` : ''}
         </div>
         <div class="card-detail-item">
-          <span>📅</span> <span>${formatDate(item.date)}</span>
+          <span>📅</span> <span>${escapeHtml(formatDate(item.date))}</span>
         </div>
       </div>
       <div class="card-actions">
-        <a href="item-details.html?id=${item._id}" class="btn btn-outline btn-sm btn-block">
+        <a href="item-details.html?id=${encodeURIComponent(item._id)}" class="btn btn-outline btn-sm btn-block">
           View Details &rarr;
         </a>
       </div>
     </div>
   `;
+
+  const imgEl = card.querySelector('.card-img');
+  if (imgEl) {
+    imgEl.addEventListener('error', () => {
+      const container = imgEl.parentElement;
+      imgEl.remove();
+      const placeholder = document.createElement('span');
+      placeholder.className = 'card-img-placeholder';
+      placeholder.textContent = catIcon;
+      container.insertBefore(placeholder, container.firstChild);
+    });
+  }
 
   return card;
 }
@@ -287,15 +378,15 @@ function initNavbarAuth() {
     authContainer.innerHTML = `
       <div class="user-menu">
         <button class="user-btn" id="navbar-user-dropdown-btn">
-          <div class="user-avatar-circle">${initials}</div>
-          <span>${user.name.split(' ')[0]}</span>
+          <div class="user-avatar-circle">${escapeHtml(initials)}</div>
+          <span>${escapeHtml(user.name ? user.name.split(' ')[0] : 'User')}</span>
           ${isAdmin ? '<span class="badge badge-category" style="font-size: 0.65rem; background: #e0e7ff; color: #4338ca;">ADMIN</span>' : ''}
           <span style="font-size: 0.75rem;">▼</span>
         </button>
         <div class="user-dropdown" id="navbar-user-dropdown">
           <div class="dropdown-header">
-            <strong style="color: var(--text-main);">${user.name}</strong><br>
-            <span style="font-size: 0.75rem;">${user.studentId || user.email}</span>
+            <strong style="color: var(--text-main);">${escapeHtml(user.name)}</strong><br>
+            <span style="font-size: 0.75rem;">${escapeHtml(user.studentId || user.email)}</span>
           </div>
           <a href="dashboard.html" class="dropdown-item">
             <span>📊</span> Dashboard

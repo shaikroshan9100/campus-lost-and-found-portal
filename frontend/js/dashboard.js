@@ -29,7 +29,7 @@ function renderUserInfo(user) {
   const avatarEl = document.getElementById('dash-user-avatar');
 
   if (nameEl) nameEl.textContent = user.name;
-  if (roleEl) roleEl.textContent = `${user.studentId || user.email} &bull; ${user.role.toUpperCase()}`;
+  if (roleEl) roleEl.textContent = `${user.studentId || user.email} \u2022 ${user.role.toUpperCase()}`;
   if (avatarEl) {
     const initials = user.name
       ? user.name.split(' ').map((n) => n[0]).join('').substring(0, 2).toUpperCase()
@@ -120,17 +120,17 @@ function renderMyItemsTable(items) {
       return `
       <tr>
         <td>
-          <strong><a href="item-details.html?id=${item._id}" style="color: var(--primary);">${item.title}</a></strong>
+          <strong><a href="item-details.html?id=${encodeURIComponent(item._id)}" style="color: var(--primary);">${escapeHtml(item.title)}</a></strong>
         </td>
-        <td><span class="badge ${typeBadge}">${item.type.toUpperCase()}</span></td>
-        <td>${item.category}</td>
-        <td>📍 ${item.location}</td>
-        <td><span class="badge ${statusBadge}">${item.status}</span></td>
+        <td><span class="badge ${typeBadge}">${escapeHtml((item.type || '').toUpperCase())}</span></td>
+        <td>${escapeHtml(item.category)}</td>
+        <td>📍 ${escapeHtml(item.location)}</td>
+        <td><span class="badge ${statusBadge}">${escapeHtml(item.status)}</span></td>
         <td>
           <div class="table-actions">
-            <a href="item-details.html?id=${item._id}" class="btn btn-outline btn-sm" title="View Details">👁️</a>
-            <button class="btn btn-outline btn-sm btn-edit-item" data-id="${item._id}" title="Edit Item">✏️</button>
-            <button class="btn btn-danger btn-sm btn-delete-item" data-id="${item._id}" title="Delete Item">🗑️</button>
+            <a href="item-details.html?id=${encodeURIComponent(item._id)}" class="btn btn-outline btn-sm" title="View Details">👁️</a>
+            <button class="btn btn-outline btn-sm btn-edit-item" data-id="${escapeHtml(item._id)}" title="Edit Item">✏️</button>
+            <button class="btn btn-danger btn-sm btn-delete-item" data-id="${escapeHtml(item._id)}" title="Delete Item">🗑️</button>
           </div>
         </td>
       </tr>
@@ -201,17 +201,20 @@ function renderMyClaimsTable(claims) {
 
       const itemTitle = c.item ? c.item.title : 'Item Removed';
       const itemId = c.item ? c.item._id : '';
+      const proofPreview = c.proofDescription
+        ? c.proofDescription.substring(0, 60) + (c.proofDescription.length > 60 ? '...' : '')
+        : '';
 
       return `
       <tr>
         <td>
-          ${itemId ? `<a href="item-details.html?id=${itemId}" style="color: var(--primary); font-weight: 600;">${itemTitle}</a>` : itemTitle}
+          ${itemId ? `<a href="item-details.html?id=${encodeURIComponent(itemId)}" style="color: var(--primary); font-weight: 600;">${escapeHtml(itemTitle)}</a>` : escapeHtml(itemTitle)}
         </td>
-        <td>${formatDate(c.createdAt)}</td>
-        <td>${c.proofDescription.substring(0, 60)}...</td>
-        <td><span class="badge ${statusBadge}">${c.status.toUpperCase()}</span></td>
+        <td>${escapeHtml(formatDate(c.createdAt))}</td>
+        <td>${escapeHtml(proofPreview)}</td>
+        <td><span class="badge ${statusBadge}">${escapeHtml((c.status || '').toUpperCase())}</span></td>
         <td>
-          <span style="font-size: 0.8rem; color: var(--text-muted);">${c.reviewNotes || 'Under campus security review'}</span>
+          <span style="font-size: 0.8rem; color: var(--text-muted);">${escapeHtml(c.reviewNotes || 'Under campus security review')}</span>
         </td>
       </tr>
     `;

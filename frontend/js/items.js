@@ -4,204 +4,277 @@
  */
 
 let currentFilters = {
-  search: '',
-  category: 'All',
-  location: 'All',
-  type: 'all',
-  status: 'All',
-  sort: 'newest',
-  page: 1
+    search: '',
+    category: 'All',
+    location: 'All',
+    type: 'all',
+    status: 'All',
+    sort: 'newest',
+    page: 1
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-  parseUrlParams();
-  bindFilterEvents();
-  fetchItems();
+    parseUrlParams();
+    bindFilterEvents();
+    fetchItems();
 });
 
-// Read URL parameters on load (e.g. from hero search or category clicks)
+// Read URL parameters
 function parseUrlParams() {
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('search')) currentFilters.search = params.get('search');
-  if (params.get('category')) currentFilters.category = params.get('category');
-  if (params.get('location')) currentFilters.location = params.get('location');
-  if (params.get('type')) currentFilters.type = params.get('type');
-  if (params.get('status')) currentFilters.status = params.get('status');
-  if (params.get('sort')) currentFilters.sort = params.get('sort');
+    const params = new URLSearchParams(window.location.search);
 
-  // Sync with form controls
-  const searchInput = document.getElementById('filter-search');
-  const catSelect = document.getElementById('filter-category');
-  const locSelect = document.getElementById('filter-location');
-  const statusSelect = document.getElementById('filter-status');
-  const sortSelect = document.getElementById('filter-sort');
+    currentFilters.search = params.get('search') || '';
+    currentFilters.category = params.get('category') || 'All';
+    currentFilters.location = params.get('location') || 'All';
+    currentFilters.type = params.get('type') || 'all';
+    currentFilters.status = params.get('status') || 'All';
+    currentFilters.sort = params.get('sort') || 'newest';
 
-  if (searchInput && currentFilters.search) searchInput.value = currentFilters.search;
-  if (catSelect && currentFilters.category) catSelect.value = currentFilters.category;
-  if (locSelect && currentFilters.location) locSelect.value = currentFilters.location;
-  if (statusSelect && currentFilters.status) statusSelect.value = currentFilters.status;
-  if (sortSelect && currentFilters.sort) sortSelect.value = currentFilters.sort;
+    const searchInput = document.getElementById('filter-search');
+    const catSelect = document.getElementById('filter-category');
+    const locSelect = document.getElementById('filter-location');
+    const statusSelect = document.getElementById('filter-status');
+    const sortSelect = document.getElementById('filter-sort');
 
-  // Sync type tabs
-  document.querySelectorAll('.filter-type-tab').forEach((tab) => {
-    if (tab.getAttribute('data-type') === currentFilters.type) {
-      tab.classList.add('active');
-    } else {
-      tab.classList.remove('active');
-    }
-  });
+    if (searchInput) searchInput.value = currentFilters.search;
+    if (catSelect) catSelect.value = currentFilters.category;
+    if (locSelect) locSelect.value = currentFilters.location;
+    if (statusSelect) statusSelect.value = currentFilters.status;
+    if (sortSelect) sortSelect.value = currentFilters.sort;
+
+    document.querySelectorAll('.filter-type-tab').forEach(tab => {
+        tab.classList.toggle(
+            'active',
+            tab.getAttribute('data-type') === currentFilters.type
+        );
+    });
 }
 
-// Bind event listeners to filter controls
+// Bind filter events
 function bindFilterEvents() {
-  const searchInput = document.getElementById('filter-search');
-  const catSelect = document.getElementById('filter-category');
-  const locSelect = document.getElementById('filter-location');
-  const statusSelect = document.getElementById('filter-status');
-  const sortSelect = document.getElementById('filter-sort');
-  const clearBtn = document.getElementById('btn-clear-filters');
+    const searchInput = document.getElementById('filter-search');
+    const catSelect = document.getElementById('filter-category');
+    const locSelect = document.getElementById('filter-location');
+    const statusSelect = document.getElementById('filter-status');
+    const sortSelect = document.getElementById('filter-sort');
+    const clearBtn = document.getElementById('btn-clear-filters');
 
-  let searchTimeout = null;
-  if (searchInput) {
-    searchInput.addEventListener('input', (e) => {
-      clearTimeout(searchTimeout);
-      searchTimeout = setTimeout(() => {
-        currentFilters.search = e.target.value.trim();
-        currentFilters.page = 1;
-        fetchItems();
-      }, 350);
+    let searchTimeout;
+
+    if (searchInput) {
+        searchInput.addEventListener('input', event => {
+            clearTimeout(searchTimeout);
+
+            searchTimeout = setTimeout(() => {
+                currentFilters.search = event.target.value.trim();
+                currentFilters.page = 1;
+                fetchItems();
+            }, 350);
+        });
+    }
+
+    if (catSelect) {
+        catSelect.addEventListener('change', event => {
+            currentFilters.category = event.target.value || 'All';
+            currentFilters.page = 1;
+            fetchItems();
+        });
+    }
+
+    if (locSelect) {
+        locSelect.addEventListener('change', event => {
+            currentFilters.location = event.target.value || 'All';
+            currentFilters.page = 1;
+            fetchItems();
+        });
+    }
+
+    if (statusSelect) {
+        statusSelect.addEventListener('change', event => {
+            currentFilters.status = event.target.value || 'All';
+            currentFilters.page = 1;
+            fetchItems();
+        });
+    }
+
+    if (sortSelect) {
+        sortSelect.addEventListener('change', event => {
+            currentFilters.sort = event.target.value || 'newest';
+            currentFilters.page = 1;
+            fetchItems();
+        });
+    }
+
+    document.querySelectorAll('.filter-type-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.filter-type-tab').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            tab.classList.add('active');
+            currentFilters.type = tab.getAttribute('data-type') || 'all';
+            currentFilters.page = 1;
+            fetchItems();
+        });
     });
-  }
 
-  if (catSelect) {
-    catSelect.addEventListener('change', (e) => {
-      currentFilters.category = e.target.value;
-      currentFilters.page = 1;
-      fetchItems();
-    });
-  }
+    if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+            currentFilters = {
+                search: '',
+                category: 'All',
+                location: 'All',
+                type: 'all',
+                status: 'All',
+                sort: 'newest',
+                page: 1
+            };
 
-  if (locSelect) {
-    locSelect.addEventListener('change', (e) => {
-      currentFilters.location = e.target.value;
-      currentFilters.page = 1;
-      fetchItems();
-    });
-  }
+            if (searchInput) searchInput.value = '';
+            if (catSelect) catSelect.value = 'All';
+            if (locSelect) locSelect.value = 'All';
+            if (statusSelect) statusSelect.value = 'All';
+            if (sortSelect) sortSelect.value = 'newest';
 
-  if (statusSelect) {
-    statusSelect.addEventListener('change', (e) => {
-      currentFilters.status = e.target.value;
-      currentFilters.page = 1;
-      fetchItems();
-    });
-  }
+            document.querySelectorAll('.filter-type-tab').forEach(tab => {
+                tab.classList.toggle(
+                    'active',
+                    tab.getAttribute('data-type') === 'all'
+                );
+            });
 
-  if (sortSelect) {
-    sortSelect.addEventListener('change', (e) => {
-      currentFilters.sort = e.target.value;
-      currentFilters.page = 1;
-      fetchItems();
-    });
-  }
-
-  // Type tabs (All / Lost / Found)
-  document.querySelectorAll('.filter-type-tab').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.filter-type-tab').forEach((t) => t.classList.remove('active'));
-      tab.classList.add('active');
-      currentFilters.type = tab.getAttribute('data-type');
-      currentFilters.page = 1;
-      fetchItems();
-    });
-  });
-
-  if (clearBtn) {
-    clearBtn.addEventListener('click', () => {
-      currentFilters = {
-        search: '',
-        category: 'All',
-        location: 'All',
-        type: 'all',
-        status: 'All',
-        sort: 'newest',
-        page: 1
-      };
-      if (searchInput) searchInput.value = '';
-      if (catSelect) catSelect.value = 'All';
-      if (locSelect) locSelect.value = 'All';
-      if (statusSelect) statusSelect.value = 'All';
-      if (sortSelect) sortSelect.value = 'newest';
-
-      document.querySelectorAll('.filter-type-tab').forEach((t) => {
-        if (t.getAttribute('data-type') === 'all') t.classList.add('active');
-        else t.classList.remove('active');
-      });
-
-      // Update URL without refresh
-      window.history.pushState({}, '', window.location.pathname);
-      fetchItems();
-    });
-  }
+            window.history.pushState({}, '', window.location.pathname);
+            fetchItems();
+        });
+    }
 }
 
-// Fetch items from API based on current filters
+// Build API query parameters
+function buildQueryParams() {
+    const params = new URLSearchParams();
+
+    if (currentFilters.search) {
+        params.append('search', currentFilters.search);
+    }
+
+    if (currentFilters.category !== 'All') {
+        params.append('category', currentFilters.category);
+    }
+
+    if (currentFilters.location !== 'All') {
+        params.append('location', currentFilters.location);
+    }
+
+    if (currentFilters.type !== 'all') {
+        params.append('type', currentFilters.type);
+    }
+
+    if (currentFilters.status !== 'All') {
+        params.append('status', currentFilters.status);
+    }
+
+    params.append('sort', currentFilters.sort);
+    params.append('page', String(currentFilters.page));
+    params.append('limit', '30');
+
+    return params;
+}
+
+// Fetch items from backend
 async function fetchItems() {
-  const container = document.getElementById('items-catalog-grid');
-  const countBadge = document.getElementById('results-count-text');
+    const container = document.getElementById('items-catalog-grid');
+    const countBadge = document.getElementById('results-count-text');
 
-  if (!container) return;
+    if (!container) return;
 
-  container.innerHTML = `
-    <div style="grid-column: 1/-1; text-align: center; padding: 3rem;">
-      <span class="loading-spinner"></span>
-      <p style="margin-top: 0.5rem; color: var(--text-muted);">Fetching matching items from database...</p>
-    </div>
-  `;
-
-  const queryParams = new URLSearchParams();
-  if (currentFilters.search) queryParams.append('search', currentFilters.search);
-  if (currentFilters.category !== 'All') queryParams.append('category', currentFilters.category);
-  if (currentFilters.location !== 'All') queryParams.append('location', currentFilters.location);
-  if (currentFilters.type !== 'all') queryParams.append('type', currentFilters.type);
-  if (currentFilters.status !== 'All') queryParams.append('status', currentFilters.status);
-  if (currentFilters.sort) queryParams.append('sort', currentFilters.sort);
-  queryParams.append('limit', '30');
-
-  try {
-    const data = await apiRequest(`/items?${queryParams.toString()}`);
-
-    if (countBadge) {
-      countBadge.textContent = `Showing ${data.items ? data.items.length : 0} of ${data.total || 0} items`;
-    }
-
-    if (!data.items || data.items.length === 0) {
-      container.innerHTML = `
-        <div style="grid-column: 1/-1;">
-          <div class="empty-state">
-            <div class="empty-state-icon">🔍</div>
-            <h3 class="empty-state-title">No Matching Items Found</h3>
-            <p class="empty-state-desc">Try clearing your filters or searching with different campus keywords.</p>
-            <button class="btn btn-outline btn-sm" onclick="document.getElementById('btn-clear-filters').click();">Reset Filters</button>
-          </div>
-        </div>
-      `;
-      return;
-    }
-
-    container.innerHTML = '';
-    data.items.forEach((item) => {
-      container.appendChild(createItemCardElement(item));
-    });
-  } catch (err) {
     container.innerHTML = `
-      <div style="grid-column: 1/-1;">
-        <div class="empty-state">
-          <div class="empty-state-icon">⚠️</div>
-          <h3 class="empty-state-title">Failed to Load Catalog</h3>
-          <p class="empty-state-desc">${err.message || 'Error communicating with database.'}</p>
+        <div style="grid-column:1/-1;text-align:center;padding:3rem;">
+            <span class="loading-spinner"></span>
+            <p style="margin-top:0.5rem;color:var(--text-muted);">
+                Fetching matching items from database...
+            </p>
         </div>
-      </div>
     `;
-  }
+
+    try {
+        const params = buildQueryParams();
+        const data = await apiRequest(`/items?${params.toString()}`);
+
+        const items = Array.isArray(data.items) ? data.items : [];
+
+        if (countBadge) {
+            countBadge.textContent =
+                `Showing ${items.length} of ${data.total || 0} items`;
+        }
+
+        if (items.length === 0) {
+            container.innerHTML = `
+                <div style="grid-column:1/-1;">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <h3 class="empty-state-title">No Matching Items Found</h3>
+                        <p class="empty-state-desc">
+                            Try clearing your filters or searching with different campus keywords.
+                        </p>
+                        <button
+                            class="btn btn-outline btn-sm"
+                            id="reset-empty-filters">
+                            Reset Filters
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            const resetButton = document.getElementById('reset-empty-filters');
+            if (resetButton) {
+                resetButton.addEventListener('click', () => {
+                    const clearButton =
+                        document.getElementById('btn-clear-filters');
+
+                    if (clearButton) clearButton.click();
+                });
+            }
+
+            return;
+        }
+
+        container.innerHTML = '';
+
+        items.forEach(item => {
+            if (typeof createItemCardElement === 'function') {
+                container.appendChild(createItemCardElement(item));
+            }
+        });
+
+    } catch (error) {
+        console.error('Catalog loading error:', error);
+
+        container.innerHTML = `
+            <div style="grid-column:1/-1;">
+                <div class="empty-state">
+                    <div class="empty-state-icon">⚠️</div>
+                    <h3 class="empty-state-title">Failed to Load Catalog</h3>
+                    <p class="empty-state-desc">
+                        ${escapeCatalogText(error.message || 'Error communicating with server.')}
+                    </p>
+                    <button
+                        class="btn btn-outline btn-sm"
+                        onclick="fetchItems()">
+                        Try Again
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+}
+
+// Safely display error messages
+function escapeCatalogText(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[character]);
 }

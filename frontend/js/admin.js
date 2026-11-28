@@ -24,12 +24,45 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   initAdminNavigation();
+  initAdminSearchHandlers();
   loadAdminStats();
   loadAdminItems();
   loadAdminClaims();
   loadAdminUsers();
   initClaimReviewModal();
 });
+
+function initAdminSearchHandlers() {
+  const itemSearch = document.getElementById('admin-item-search');
+  const itemType = document.getElementById('admin-item-type-filter');
+  const itemStatus = document.getElementById('admin-item-status-filter');
+  const claimStatus = document.getElementById('admin-claim-status-filter');
+  const userSearch = document.getElementById('admin-user-search');
+
+  let itemSearchTimer = null;
+  if (itemSearch) {
+    itemSearch.addEventListener('input', () => {
+      clearTimeout(itemSearchTimer);
+      itemSearchTimer = setTimeout(() => {
+        loadAdminItems();
+      }, 300);
+    });
+  }
+
+  if (itemType) itemType.addEventListener('change', loadAdminItems);
+  if (itemStatus) itemStatus.addEventListener('change', loadAdminItems);
+  if (claimStatus) claimStatus.addEventListener('change', loadAdminClaims);
+
+  let userSearchTimer = null;
+  if (userSearch) {
+    userSearch.addEventListener('input', () => {
+      clearTimeout(userSearchTimer);
+      userSearchTimer = setTimeout(() => {
+        loadAdminUsers();
+      }, 300);
+    });
+  }
+}
 
 function initAdminNavigation() {
   const links = document.querySelectorAll('.dashboard-sidebar .sidebar-link[data-tab]');
@@ -89,9 +122,9 @@ function renderCategoryChart(data) {
       const heightPercent = Math.round((item.count / maxVal) * 85) + 10;
       return `
       <div class="bar-column">
-        <span class="bar-value">${item.count}</span>
+        <span class="bar-value">${escapeHtml(item.count)}</span>
         <div class="bar-fill" style="height: ${heightPercent}%;"></div>
-        <span class="bar-label" title="${item._id}">${item._id}</span>
+        <span class="bar-label" title="${escapeHtml(item._id)}">${escapeHtml(item._id)}</span>
       </div>
     `;
     })
@@ -114,9 +147,9 @@ function renderLocationChart(data) {
       const heightPercent = Math.round((item.count / maxVal) * 85) + 10;
       return `
       <div class="bar-column">
-        <span class="bar-value">${item.count}</span>
+        <span class="bar-value">${escapeHtml(item.count)}</span>
         <div class="bar-fill" style="height: ${heightPercent}%; background: linear-gradient(180deg, var(--secondary), #0284c7);"></div>
-        <span class="bar-label" title="${item._id}">${item._id}</span>
+        <span class="bar-label" title="${escapeHtml(item._id)}">${escapeHtml(item._id)}</span>
       </div>
     `;
     })
@@ -158,14 +191,14 @@ async function loadAdminItems() {
         return `
         <tr>
           <td>
-            <strong><a href="item-details.html?id=${item._id}" target="_blank" style="color: var(--primary);">${item.title}</a></strong>
+            <strong><a href="item-details.html?id=${encodeURIComponent(item._id)}" target="_blank" style="color: var(--primary);">${escapeHtml(item.title)}</a></strong>
           </td>
-          <td><span class="badge ${typeBadge}">${item.type.toUpperCase()}</span></td>
-          <td>${item.category}</td>
-          <td>📍 ${item.location}</td>
-          <td>${reporterName}</td>
+          <td><span class="badge ${typeBadge}">${escapeHtml((item.type || '').toUpperCase())}</span></td>
+          <td>${escapeHtml(item.category)}</td>
+          <td>📍 ${escapeHtml(item.location)}</td>
+          <td>${escapeHtml(reporterName)}</td>
           <td>
-            <select class="form-control admin-status-select" data-id="${item._id}" style="padding: 0.25rem 0.5rem; font-size: 0.8rem; width: auto;">
+            <select class="form-control admin-status-select" data-id="${escapeHtml(item._id)}" style="padding: 0.25rem 0.5rem; font-size: 0.8rem; width: auto;">
               <option value="active" ${item.status === 'active' ? 'selected' : ''}>Active</option>
               <option value="claimed" ${item.status === 'claimed' ? 'selected' : ''}>Claimed</option>
               <option value="resolved" ${item.status === 'resolved' ? 'selected' : ''}>Resolved</option>
@@ -173,8 +206,8 @@ async function loadAdminItems() {
           </td>
           <td>
             <div class="table-actions">
-              <a href="item-details.html?id=${item._id}" target="_blank" class="btn btn-outline btn-sm">👁️</a>
-              <button class="btn btn-danger btn-sm btn-admin-delete-item" data-id="${item._id}">🗑️</button>
+              <a href="item-details.html?id=${encodeURIComponent(item._id)}" target="_blank" class="btn btn-outline btn-sm">👁️</a>
+              <button class="btn btn-danger btn-sm btn-admin-delete-item" data-id="${escapeHtml(item._id)}">🗑️</button>
             </div>
           </td>
         </tr>
@@ -223,7 +256,7 @@ async function loadAdminItems() {
       });
     });
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="7" class="text-center" style="color: var(--danger);">Failed to load items: ${err.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="text-center" style="color: var(--danger);">Failed to load items: ${escapeHtml(err.message)}</td></tr>`;
   }
 }
 
@@ -261,14 +294,14 @@ async function loadAdminClaims() {
 
         return `
         <tr>
-          <td><strong>${itemTitle}</strong></td>
-          <td>${claimantName} <br><span style="font-size: 0.75rem; color: var(--text-muted);">${claimantId}</span></td>
-          <td>${c.contactPhone}</td>
-          <td>${formatDate(c.createdAt)}</td>
-          <td><span class="badge ${statusBadge}">${c.status.toUpperCase()}</span></td>
-          <td><span style="font-size: 0.8rem; color: var(--text-muted);">${c.reviewNotes || '—'}</span></td>
+          <td><strong>${escapeHtml(itemTitle)}</strong></td>
+          <td>${escapeHtml(claimantName)} <br><span style="font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(claimantId)}</span></td>
+          <td>${escapeHtml(c.contactPhone)}</td>
+          <td>${escapeHtml(formatDate(c.createdAt))}</td>
+          <td><span class="badge ${statusBadge}">${escapeHtml((c.status || '').toUpperCase())}</span></td>
+          <td><span style="font-size: 0.8rem; color: var(--text-muted);">${escapeHtml(c.reviewNotes || '—')}</span></td>
           <td>
-            <button class="btn btn-primary btn-sm btn-review-claim" data-id="${c._id}" data-item="${escapeHtml(itemTitle)}" data-claimant="${escapeHtml(claimantName)}" data-proof="${escapeHtml(c.proofDescription)}" data-marks="${escapeHtml(c.identifyingMarks || 'None')}" data-phone="${c.contactPhone}" data-status="${c.status}">
+            <button class="btn btn-primary btn-sm btn-review-claim" data-id="${escapeHtml(c._id)}" data-item="${escapeHtml(itemTitle)}" data-claimant="${escapeHtml(claimantName)}" data-proof="${escapeHtml(c.proofDescription)}" data-marks="${escapeHtml(c.identifyingMarks || 'None')}" data-phone="${escapeHtml(c.contactPhone)}" data-status="${escapeHtml(c.status)}">
               Review
             </button>
           </td>
@@ -283,7 +316,7 @@ async function loadAdminClaims() {
       });
     });
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="7" class="text-center" style="color: var(--danger);">Failed to load claims: ${err.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="text-center" style="color: var(--danger);">Failed to load claims: ${escapeHtml(err.message)}</td></tr>`;
   }
 }
 
@@ -365,18 +398,18 @@ async function loadAdminUsers() {
       .map((u) => {
         return `
         <tr>
-          <td><strong>${u.name}</strong></td>
-          <td>${u.email}</td>
-          <td><span class="badge badge-category">${u.studentId}</span></td>
-          <td>${u.phone}</td>
+          <td><strong>${escapeHtml(u.name)}</strong></td>
+          <td>${escapeHtml(u.email)}</td>
+          <td><span class="badge badge-category">${escapeHtml(u.studentId)}</span></td>
+          <td>${escapeHtml(u.phone)}</td>
           <td>
-            <select class="form-control admin-role-select" data-id="${u._id}" style="padding: 0.25rem 0.5rem; font-size: 0.8rem; width: auto;">
+            <select class="form-control admin-role-select" data-id="${escapeHtml(u._id)}" style="padding: 0.25rem 0.5rem; font-size: 0.8rem; width: auto;">
               <option value="student" ${u.role === 'student' ? 'selected' : ''}>Student</option>
               <option value="staff" ${u.role === 'staff' ? 'selected' : ''}>Staff</option>
               <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
             </select>
           </td>
-          <td>${formatDate(u.createdAt)}</td>
+          <td>${escapeHtml(formatDate(u.createdAt))}</td>
         </tr>
       `;
       })
@@ -398,13 +431,8 @@ async function loadAdminUsers() {
       });
     });
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="6" class="text-center" style="color: var(--danger);">Failed to load users: ${err.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" class="text-center" style="color: var(--danger);">Failed to load users: ${escapeHtml(err.message)}</td></tr>`;
   }
-}
-
-function escapeHtml(text) {
-  if (!text) return '';
-  return text.replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 }
 
 // Expose loader functions to window for HTML event handlers

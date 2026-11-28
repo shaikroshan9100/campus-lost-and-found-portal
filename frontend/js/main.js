@@ -87,71 +87,7 @@ async function loadRecentItems() {
   }
 }
 
-// Helper to construct modern item card
-function createItemCardElement(item) {
-  const card = document.createElement('div');
-  card.className = 'item-card';
 
-  const typeBadgeClass = item.type === 'lost' ? 'badge-lost' : 'badge-found';
-  const typeText = item.type.toUpperCase();
-
-  const statusBadgeClass =
-    item.status === 'resolved'
-      ? 'badge-resolved'
-      : item.status === 'claimed'
-      ? 'badge-claimed'
-      : 'badge-active';
-
-  const categoryIcons = {
-    Electronics: '💻',
-    Books: '📚',
-    'ID Cards': '🪪',
-    Wallets: '👛',
-    Bags: '🎒',
-    Clothing: '👕',
-    Accessories: '⌚',
-    Keys: '🔑',
-    Other: '📦'
-  };
-
-  const catIcon = categoryIcons[item.category] || '📦';
-
-  const imageHtml = item.image
-    ? `<img src="${item.image}" alt="${item.title}" class="card-img" onerror="this.onerror=null; this.src=''; this.parentElement.innerHTML='<span class=\\'card-img-placeholder\\'>${catIcon}</span>';">`
-    : `<span class="card-img-placeholder">${catIcon}</span>`;
-
-  card.innerHTML = `
-    <div class="card-img-container">
-      ${imageHtml}
-      <span class="badge ${typeBadgeClass} card-type-badge">${typeText}</span>
-      <span class="badge ${statusBadgeClass} card-status-badge">${item.status}</span>
-    </div>
-    <div class="card-body">
-      <div class="card-meta">
-        <span class="badge badge-category">${item.category}</span>
-        <span>${timeAgo(item.createdAt)}</span>
-      </div>
-      <h3 class="card-title">${item.title}</h3>
-      <p class="card-description">${item.description}</p>
-      <div class="card-details">
-        <div class="card-detail-item">
-          <span>📍</span> <strong>${item.location}</strong>
-          ${item.locationDetails ? `&bull; <span style="color: var(--text-dim);">${item.locationDetails}</span>` : ''}
-        </div>
-        <div class="card-detail-item">
-          <span>📅</span> <span>${formatDate(item.date)}</span>
-        </div>
-      </div>
-      <div class="card-actions">
-        <a href="item-details.html?id=${item._id}" class="btn btn-outline btn-sm btn-block">
-          View Details &rarr;
-        </a>
-      </div>
-    </div>
-  `;
-
-  return card;
-}
 
 // Search bar handler on Hero section
 function initSearchHandler() {
